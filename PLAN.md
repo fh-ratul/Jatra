@@ -13,7 +13,7 @@ Group travel planner. One Next.js app (UI + REST API), Prisma on hosted Neon Pos
 | DB | PostgreSQL on Neon | — |
 | Auth | Better Auth, email + password, Prisma adapter, `nextCookies` plugin | 1.7.x |
 | Validation | Zod | 4.x |
-| Tests | Vitest + `vite-tsconfig-paths` | 5.x |
+| Tests | Vitest (native `resolve.tsconfigPaths`) | 5.x |
 | Scripts | `tsx` (seed), `dotenv` (prisma.config.ts) | — |
 
 ### Things that changed in current versions and shape the plan

@@ -17,7 +17,7 @@ Group travel planner (university assignment). One Next.js 16 App Router app: UI 
 npm run dev            # next dev
 npm run typecheck      # tsc --noEmit
 npm run lint           # eslint
-npm test               # vitest run
+npm test               # vitest run (via scripts/vitest.mjs: fixes a Windows drive-letter-case bug)
 npm run db:migrate     # prisma migrate dev
 npm run db:seed        # prisma db seed
 npm run db:reset       # drop + migrate + seed
