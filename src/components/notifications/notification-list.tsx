@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import { BellOff, CalendarClock, CloudRain, HandCoins, Receipt, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
+import { formatRelative } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { NotificationType, NotificationView } from "@/lib/view-types";
+
+const typeIcon: Record<NotificationType, typeof CloudRain> = {
+  DISRUPTION: CloudRain,
+  PROPOSAL: CalendarClock,
+  MEMBER: UserPlus,
+  EXPENSE: Receipt,
+  SETTLEMENT: HandCoins,
+};
+
+export function NotificationList({ initial, now }: { initial: NotificationView[]; now: string }) {
+  const [items, setItems] = useState(initial);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const unread = items.filter((n) => !n.read).length;
+  const shown = filter === "unread" ? items.filter((n) => !n.read) : items;
+
+  function markRead(id: string) {
+    setItems((all) => all.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }
+
+  return (
+    <section className="rounded-xl border bg-card">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="inline-flex rounded-lg bg-muted p-[3px]" role="tablist" aria-label="Filter">
+          {(["all", "unread"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="tab"
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={cn(
+                "rounded-md px-3 py-1 text-sm font-medium text-muted-foreground",
+                filter === f && "bg-background text-foreground shadow-sm",
+              )}
+            >
+              {f === "all" ? "All" : `Unread (${unread})`}
+            </button>
+          ))}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={unread === 0}
+          onClick={() => setItems((all) => all.map((n) => ({ ...n, read: true })))}
+        >
+          Mark all read
+        </Button>
+      </div>
+
+      {shown.length === 0 ? (
+        <div className="p-4">
+          <EmptyState
+            icon={BellOff}
+            title={filter === "unread" ? "No unread notifications" : "No notifications yet"}
+            description="Disruptions, votes, expenses and new members show up here."
+          />
+        </div>
+      ) : (
+        <ul className="divide-y">
+          {shown.map((n) => {
+            const Icon = typeIcon[n.type];
+            return (
+              <li key={n.id} className={cn("flex items-start gap-3 px-4 py-3", !n.read && "bg-secondary/40")}>
+                <span
+                  className={cn(
+                    "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
+                    n.type === "DISRUPTION" ? "bg-warning text-warning-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  <Icon className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  {n.link ? (
+                    <Link
+                      href={n.link}
+                      onClick={() => markRead(n.id)}
+                      className={cn("block hover:underline", n.read ? "text-muted-foreground" : "font-medium")}
+                    >
+                      {n.message}
+                    </Link>
+                  ) : (
+                    <p className={cn(n.read ? "text-muted-foreground" : "font-medium")}>{n.message}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground">{formatRelative(n.createdAt, new Date(now))}</p>
+                </div>
+                {!n.read ? (
+                  <Button variant="ghost" size="xs" onClick={() => markRead(n.id)}>
+                    Mark read
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

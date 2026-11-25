@@ -1,0 +1,132 @@
+// Shapes the UI renders. Services return these (dates as "YYYY-MM-DD" / ISO strings) so
+// server and client components share one contract. String unions mirror the Prisma enums.
+
+export type UserRole = "USER" | "ADMIN";
+export type TripRole = "OWNER" | "EDITOR" | "VIEWER";
+export type ItemStatus = "PLANNED" | "AFFECTED" | "CANCELLED";
+export type DisruptionType = "WEATHER" | "TRANSPORT" | "CLOSURE" | "STRIKE";
+export type Severity = "LOW" | "MEDIUM" | "HIGH";
+export type ProposalStatus = "OPEN" | "APPLIED" | "REJECTED";
+export type VoteValue = "APPROVE" | "REJECT";
+export type SplitType = "EQUAL" | "CUSTOM";
+export type PriceCategory = "TRANSPORT" | "FOOD" | "LODGING" | "ACTIVITY" | "OTHER";
+export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT";
+
+export type Person = { id: string; name: string; email: string };
+export type CurrentUser = Person & { role: UserRole };
+
+export type TripSummary = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  myRole: TripRole;
+  members: Person[];
+  itemCount: number;
+  openProposals: number;
+  totalSpent: number;
+};
+
+export type ItineraryItemView = {
+  id: string;
+  day: number;
+  startTime: string;
+  position: number;
+  title: string;
+  location: string;
+  notes: string | null;
+  status: ItemStatus;
+  openProposalId: string | null;
+};
+
+export type MemberView = Person & { role: TripRole; joinedAt: string };
+
+export type InviteView = { id: string; code: string; role: TripRole; expiresAt: string };
+
+export type ProposalView = {
+  id: string;
+  itemId: string;
+  itemTitle: string;
+  itemLocation: string;
+  reason: string;
+  disruptionType: DisruptionType | null;
+  fromDay: number;
+  fromTime: string;
+  suggestedDay: number | null;
+  suggestedTime: string | null;
+  status: ProposalStatus;
+  approvals: number;
+  rejections: number;
+  /** OWNER + EDITOR count when the proposal was evaluated. */
+  eligible: number;
+  myVote: VoteValue | null;
+  createdAt: string;
+  resolvedAt: string | null;
+};
+
+export type ExpenseView = {
+  id: string;
+  description: string;
+  amount: number;
+  paidBy: Person;
+  splitType: SplitType;
+  createdAt: string;
+  splits: { user: Person; amount: number }[];
+};
+
+export type BalanceView = { user: Person; paid: number; owed: number; net: number };
+export type TransferView = { from: Person; to: Person; amount: number };
+export type SettlementView = { id: string; from: Person; to: Person; amount: number; createdAt: string };
+
+export type TripDetail = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  myRole: TripRole;
+  members: MemberView[];
+  invites: InviteView[];
+  items: ItineraryItemView[];
+  proposals: ProposalView[];
+  expenses: ExpenseView[];
+  balances: BalanceView[];
+  transfers: TransferView[];
+  settlements: SettlementView[];
+};
+
+export type PriceStatView = {
+  itemKey: string;
+  itemName: string;
+  location: string;
+  category: PriceCategory;
+  count: number;
+  median: number;
+  p25: number;
+  p75: number;
+  min: number;
+  max: number;
+};
+
+export type NotificationView = {
+  id: string;
+  type: NotificationType;
+  message: string;
+  link: string | null;
+  read: boolean;
+  createdAt: string;
+};
+
+export type DisruptionView = {
+  id: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  type: DisruptionType;
+  severity: Severity;
+  note: string | null;
+  createdAt: string;
+  affectedItems: number;
+  affectedTrips: number;
+};

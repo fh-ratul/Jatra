@@ -1,0 +1,96 @@
+const bdt = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 });
+
+/** Whole-taka amount as "৳1,250". Negative amounts keep the sign in front: "−৳300". */
+export function formatBDT(amount: number): string {
+  const sign = amount < 0 ? "−" : "";
+  return `${sign}৳${bdt.format(Math.abs(Math.round(amount)))}`;
+}
+
+function parseDay(date: string): Date {
+  return new Date(`${date.slice(0, 10)}T00:00:00Z`);
+}
+
+const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "9 Dec" */
+export function formatShortDate(date: string): string {
+  return shortDate.format(parseDay(date));
+}
+
+/** "Wed, 9 Dec" */
+export function formatLongDate(date: string): string {
+  return longDate.format(parseDay(date));
+}
+
+/** "9–11 Dec 2026" or "30 Dec – 2 Jan 2027" */
+export function formatDateRange(start: string, end: string): string {
+  const s = parseDay(start);
+  const e = parseDay(end);
+  const year = e.getUTCFullYear();
+  if (start === end) return `${shortDate.format(s)} ${year}`;
+  if (s.getUTCMonth() === e.getUTCMonth() && s.getUTCFullYear() === e.getUTCFullYear()) {
+    return `${s.getUTCDate()}–${shortDate.format(e)} ${year}`;
+  }
+  return `${shortDate.format(s)} – ${shortDate.format(e)} ${year}`;
+}
+
+/** Calendar date of a 1-based trip day, as "YYYY-MM-DD". */
+export function tripDayDate(tripStart: string, day: number): string {
+  const d = parseDay(tripStart);
+  d.setUTCDate(d.getUTCDate() + day - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export function tripDayCount(start: string, end: string): number {
+  return Math.round((parseDay(end).getTime() - parseDay(start).getTime()) / 86_400_000) + 1;
+}
+
+/** "08:00" → "8:00 am" */
+export function formatTime(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const suffix = h < 12 ? "am" : "pm";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+/** "2 h ago", "3 d ago", or a short date for anything older than a week. */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const diff = (now.getTime() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+  if (diff < 86_400) return `${Math.floor(diff / 3600)} h ago`;
+  if (diff < 7 * 86_400) return `${Math.floor(diff / 86_400)} d ago`;
+  return formatShortDate(iso);
+}
+
+export function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export const roleLabel = { OWNER: "Owner", EDITOR: "Editor", VIEWER: "Viewer" } as const;
+
+export const categoryLabel = {
+  TRANSPORT: "Transport",
+  FOOD: "Food",
+  LODGING: "Lodging",
+  ACTIVITY: "Activity",
+  OTHER: "Other",
+} as const;
+
+export const disruptionLabel = {
+  WEATHER: "Weather",
+  TRANSPORT: "Transport",
+  CLOSURE: "Closure",
+  STRIKE: "Strike",
+} as const;

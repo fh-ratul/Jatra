@@ -209,7 +209,8 @@ Every `/api/trips/:tripId/**` handler calls `requireTripRole` first.
 
 Each phase ends with `npm run typecheck`, `npm run lint` and `npm test`, a results report, a conventional commit, and a **stop for your review**.
 
-0. **Scaffold** *(done, awaiting approval)*: Next app, all dependencies, shadcn components, PLAN.md, CLAUDE.md → `chore: scaffold next.js app` + `docs: add plan and conventions`
+0. **Scaffold** *(done)*: Next app, all dependencies, shadcn components, PLAN.md, CLAUDE.md → `chore: scaffold next.js app` + `docs: add plan and conventions`
+   - **Frontend built early** *(done)*: every page renders from `src/lib/sample-data.ts` (shapes in `src/lib/view-types.ts`). Forms and buttons call `previewSave()` instead of the API. In each phase below, swap that page's sample getter for its service and point the form at its route. Delete `sample-data.ts` and `preview.ts` when nothing imports them.
 1. **Schema, migration, seed**: `schema.prisma`, `prisma.config.ts`, `src/server/db.ts`, first migration on Neon, seed with an admin, 3 users, 1 trip (members with all three roles), a 3-day itinerary, expenses and ~25 price reports → `feat(db): …`
 2. **Auth + requireTripRole**: Better Auth config + route, sign-in/up pages, `proxy.ts`, `requireUser`/`requireAdmin`/`requireTripRole`, the `http.ts` wrapper, app shell → `feat(auth): …`
 3. **Trips, invites, itinerary**: services + routes + dashboard + trip page (Itinerary & Members tabs) + join page → `feat(trips): …`
