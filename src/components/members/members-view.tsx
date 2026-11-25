@@ -116,8 +116,8 @@ export function MembersView({
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
-      <section className="rounded-xl border bg-card">
-        <h2 className="border-b px-4 py-3 font-semibold">
+      <section className="rounded-2xl border bg-card">
+        <h2 className="border-b px-5 py-4 font-medium">
           {members.length} {members.length === 1 ? "member" : "members"}
         </h2>
         <ul className="divide-y">
@@ -170,8 +170,8 @@ export function MembersView({
 
       <div className="space-y-6">
         {isOwner ? (
-          <section className="rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 font-semibold">Invite people</h2>
+          <section className="rounded-2xl border bg-card">
+            <h2 className="border-b px-5 py-4 font-medium">Invite people</h2>
             <div className="space-y-3 px-4 py-4">
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1.5">
@@ -196,7 +196,7 @@ export function MembersView({
                 {invites.map((inv) => (
                   <li key={inv.id} className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-lg font-semibold tracking-[0.2em]">{inv.code}</p>
+                      <p className="font-mono text-lg font-medium tracking-[0.2em]">{inv.code}</p>
                       <p className="text-xs text-muted-foreground">
                         {roleLabel[inv.role]} · until {formatShortDate(inv.expiresAt)}
                       </p>
@@ -223,7 +223,7 @@ export function MembersView({
         ) : null}
 
         <section className="rounded-xl border border-destructive/25 bg-card px-4 py-4">
-          <h2 className="font-semibold">{isOwner ? "Delete trip" : "Leave trip"}</h2>
+          <h2 className="font-medium">{isOwner ? "Delete trip" : "Leave trip"}</h2>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
             {isOwner
               ? "Removes the itinerary, proposals and expenses for everyone. To leave instead, make someone else the owner first."

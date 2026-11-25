@@ -21,8 +21,8 @@ export function StaticNavLinks({ isAdmin, pathname = "" }: { isAdmin: boolean; p
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
-              active && "bg-secondary text-secondary-foreground",
+              "relative rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground",
+              active && "bg-raised text-foreground",
             )}
           >
             {link.label}

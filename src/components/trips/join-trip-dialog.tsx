@@ -27,7 +27,7 @@ export function JoinTripDialog() {
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-9 px-3.5" />}>
         <Ticket /> Join with code
       </DialogTrigger>
       <DialogContent>

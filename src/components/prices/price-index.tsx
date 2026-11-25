@@ -38,10 +38,10 @@ function RangeBar({ stat }: { stat: PriceStatView }) {
     <div className="w-40 space-y-1">
       <div className="relative h-2 rounded-full bg-muted" aria-hidden="true">
         <span
-          className="absolute inset-y-0 rounded-full bg-primary/35"
+          className="absolute inset-y-0 rounded-full bg-accent/25"
           style={{ left: pos(stat.p25), width: `calc(${pos(stat.p75)} - ${pos(stat.p25)})` }}
         />
-        <span className="absolute -top-0.5 h-3 w-0.5 rounded-full bg-primary" style={{ left: pos(stat.median) }} />
+        <span className="absolute -top-0.5 h-3 w-0.5 rounded-full bg-accent" style={{ left: pos(stat.median) }} />
       </div>
       <p className="text-xs text-muted-foreground tabular-nums">
         {formatBDT(stat.p25)} – {formatBDT(stat.p75)}
@@ -60,8 +60,8 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
   const overpriced = checked && amount > limit;
 
   return (
-    <section className="rounded-xl border bg-card p-4">
-      <h2 className="font-semibold">Check a quote</h2>
+    <section className="rounded-2xl border bg-card p-4">
+      <h2 className="font-medium">Check a quote</h2>
       <p className="mb-4 text-sm text-muted-foreground">Someone quoted you a price? See how it compares.</p>
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <div className="space-y-1.5">
@@ -187,8 +187,8 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
     <div className="space-y-6">
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <QuoteChecker stats={stats} />
-        <section className="space-y-3 rounded-xl border bg-card p-4">
-          <h2 className="font-semibold">Paid for something?</h2>
+        <section className="space-y-3 rounded-2xl border bg-card p-4">
+          <h2 className="font-medium">Paid for something?</h2>
           <p className="text-sm text-muted-foreground">
             Prices come from travellers like you. Each person can add {DAILY_LIMIT} reports a day.
           </p>
@@ -196,7 +196,7 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
         </section>
       </div>
 
-      <section className="rounded-xl border bg-card">
+      <section className="rounded-2xl border bg-card">
         <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -239,7 +239,7 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
                     <p className="text-xs text-muted-foreground">{s.location}</p>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{categoryLabel[s.category]}</TableCell>
-                  <TableCell className="text-right font-heading text-base font-semibold tabular-nums">
+                  <TableCell className="text-right text-base font-medium tabular-nums">
                     {formatBDT(s.median)}
                   </TableCell>
                   <TableCell>

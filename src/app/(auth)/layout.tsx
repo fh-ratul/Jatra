@@ -1,35 +1,35 @@
+import Image from "next/image";
 import { Logo } from "@/components/shared/logo";
+import { photos } from "@/lib/covers";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid flex-1 lg:grid-cols-2">
-      <div className="flex flex-col px-4 py-6 sm:px-10">
+    <div className="grid flex-1 lg:grid-cols-[1fr_1.1fr]">
+      <div className="flex flex-col px-6 py-6 sm:px-12">
         <Logo />
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-sm">{children}</div>
+        <div className="flex flex-1 items-center justify-center py-12">
+          <div className="animate-enter w-full max-w-sm">{children}</div>
         </div>
+        <p className="text-xs text-muted-foreground">Jatra · যাত্রা means journey</p>
       </div>
-      <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-end lg:p-12">
-        <svg aria-hidden="true" viewBox="0 0 400 400" className="absolute -top-10 -right-10 size-[34rem] opacity-25">
-          <path
-            d="M20 380 C 120 360, 90 250, 190 240 S 300 140, 380 30"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray="0.1 14"
-          />
-          <circle cx="20" cy="380" r="9" fill="currentColor" />
-          <circle cx="190" cy="240" r="6" fill="currentColor" />
-          <circle cx="380" cy="30" r="9" fill="oklch(0.82 0.14 80)" />
-        </svg>
-        <blockquote className="relative max-w-md space-y-4">
-          <p className="font-heading text-2xl leading-snug">
-            “The boats stopped at Jaflong. By breakfast Jatra had moved us to Ratargul, and all four of us had
-            voted.”
-          </p>
-          <footer className="text-sm opacity-80">How a trip with Jatra should feel</footer>
-        </blockquote>
+
+      <aside className="relative isolate hidden overflow-hidden lg:m-3 lg:flex lg:flex-col lg:justify-end lg:rounded-3xl">
+        <Image
+          src={photos.jaintapur.src}
+          alt={photos.jaintapur.alt}
+          fill
+          priority
+          placeholder="blur"
+          sizes="55vw"
+          className="-z-10 object-cover"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/65 via-black/10 to-black/0" />
+        <figure className="max-w-lg space-y-4 p-12 text-white">
+          <blockquote className="font-display text-[32px] leading-[1.15]">
+            “The boats stopped at Jaflong. By breakfast we had a new plan for Ratargul, and all four of us had voted.”
+          </blockquote>
+          <figcaption className="text-sm text-white/75">Jaintapur, Sylhet · how a trip with Jatra should feel</figcaption>
+        </figure>
       </aside>
     </div>
   );

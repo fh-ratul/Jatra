@@ -29,7 +29,7 @@ export function CreateTripDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button className="h-9 px-3.5" />}>
         <Plus /> New trip
       </DialogTrigger>
       <DialogContent>

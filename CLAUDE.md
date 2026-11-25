@@ -54,6 +54,13 @@ npm run db:reset       # drop + migrate + seed
 - Hide actions the user's role can't perform, but never rely on that for security; the API enforces it.
 - Show money as `৳1,250` (`Intl.NumberFormat('en-BD')`).
 
+## Design system
+- Tokens live in `src/app/globals.css`. Warm paper neutrals; `primary`/`ink` = near-black for primary actions; `accent` = tea green for links, selection, progress and positive numbers; `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows.
+- Type: Instrument Sans for UI (weights 400/500), `font-display` (Instrument Serif) only for page titles and hero headlines, Geist Mono for codes. Sentence case, no trailing periods on short labels.
+- Signature: the dotted route line with stop dots (`RailDot`), used in the logo, itinerary rail and step lists. Nowhere else.
+- Photos: `src/assets/photos` (Unsplash, credits in `CREDITS.md`), referenced through `src/lib/covers.ts`. Trip covers come from `coverFor(destination)`.
+- Motion: one curve (`--ease-out-soft`). `animate-enter` (stagger with `--i`) for a view's main content, `reveal` for landing sections, React `<ViewTransition>` for route crossfades, the trip-cover morph (`TripCover`) and Suspense reveals (`skeleton-out` / `content-in`). Only transform and opacity animate; `prefers-reduced-motion` turns it all off.
+
 ## TypeScript & style
 - `strict` on. No `any` (use `unknown` + Zod). No non-null `!` on external data.
 - Named exports (except Next page/layout/route files). kebab-case filenames.

@@ -28,7 +28,7 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
   }
 
   return (
-    <section className="rounded-xl border bg-card">
+    <section className="rounded-2xl border bg-card">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <div className="inline-flex rounded-lg bg-muted p-[3px]" role="tablist" aria-label="Filter">
           {(["all", "unread"] as const).map((f) => (

@@ -24,7 +24,7 @@ function majority(eligible: number) {
 
 function Slot({ tripStart, day, time, muted }: { tripStart: string; day: number; time: string; muted?: boolean }) {
   return (
-    <div className={cn("rounded-lg border px-3 py-2", muted ? "bg-muted/60 text-muted-foreground" : "bg-background")}>
+    <div className={cn("rounded-lg border px-3 py-2", muted ? "bg-muted/60 text-muted-foreground" : "border-accent/30 bg-success text-success-foreground")}>
       <p className="text-xs">{formatLongDate(tripDayDate(tripStart, day))}</p>
       <p className="font-medium">
         Day {day} · {formatTime(time)}
@@ -84,10 +84,10 @@ export function ProposalsView({
             const need = majority(p.eligible);
             const Icon = p.disruptionType ? disruptionIcon[p.disruptionType] : CloudRain;
             return (
-              <article key={p.id} className="rounded-xl border bg-card">
+              <article key={p.id} className="rounded-2xl border bg-card">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3">
                   <div className="space-y-1">
-                    <h3 className="font-semibold">{p.itemTitle}</h3>
+                    <h3 className="font-medium">{p.itemTitle}</h3>
                     <p className="flex items-center gap-1.5 text-sm text-warning-foreground">
                       <Icon className="size-4" /> {p.reason}
                     </p>
@@ -122,7 +122,7 @@ export function ProposalsView({
                     </div>
                     <div className="flex h-1.5 gap-1" aria-hidden="true">
                       {Array.from({ length: need }, (_, i) => (
-                        <span key={i} className={cn("flex-1 rounded-full", i < p.approvals ? "bg-primary" : "bg-muted")} />
+                        <span key={i} className={cn("flex-1 rounded-full", i < p.approvals ? "bg-accent" : "bg-muted")} />
                       ))}
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -177,7 +177,7 @@ export function ProposalsView({
       {history.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-muted-foreground">Decided</h2>
-          <ul className="divide-y rounded-xl border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card">
             {history.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0">

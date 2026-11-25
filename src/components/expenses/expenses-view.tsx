@@ -13,11 +13,11 @@ import type { BalanceView, ExpenseView, MemberView, SettlementView, TransferView
 
 function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "pos" | "neg" }) {
   return (
-    <div className="rounded-xl border bg-card px-4 py-3">
+    <div className="rounded-2xl border bg-card px-4 py-3">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "font-heading text-2xl font-semibold tabular-nums",
+          "text-[28px] leading-8 font-medium tabular-nums",
           tone === "pos" && "text-success-foreground",
           tone === "neg" && "text-destructive",
         )}
@@ -83,9 +83,9 @@ export function ExpensesView({
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <section className="rounded-xl border bg-card">
-          <header className="flex items-center justify-between border-b px-4 py-3">
-            <h2 className="font-semibold">Expenses</h2>
+        <section className="rounded-2xl border bg-card">
+          <header className="flex items-center justify-between border-b px-5 py-3">
+            <h2 className="font-medium">Expenses</h2>
             {canAdd ? (
               <AddExpenseDialog
                 members={members}
@@ -124,8 +124,8 @@ export function ExpensesView({
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 font-semibold">Balances</h2>
+          <section className="rounded-2xl border bg-card">
+            <h2 className="border-b px-5 py-4 font-medium">Balances</h2>
             <ul className="space-y-3 px-4 py-4">
               {balances.map((b) => (
                 <li key={b.user.id} className="space-y-1.5">
@@ -146,7 +146,7 @@ export function ExpensesView({
                   <div className="relative h-1.5 rounded-full bg-muted" aria-hidden="true">
                     <span className="absolute inset-y-0 left-1/2 w-px bg-border" />
                     <span
-                      className={cn("absolute inset-y-0 rounded-full", b.net >= 0 ? "left-1/2 bg-primary" : "right-1/2 bg-destructive/70")}
+                      className={cn("absolute inset-y-0 rounded-full", b.net >= 0 ? "left-1/2 bg-accent" : "right-1/2 bg-destructive/70")}
                       style={{ width: `${(Math.abs(b.net) / maxAbs) * 50}%` }}
                     />
                   </div>
@@ -155,8 +155,8 @@ export function ExpensesView({
             </ul>
           </section>
 
-          <section className="rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 font-semibold">Settle up</h2>
+          <section className="rounded-2xl border bg-card">
+            <h2 className="border-b px-5 py-4 font-medium">Settle up</h2>
             {transfers.length === 0 ? (
               <p className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
                 <HandCoins className="size-4" /> Everyone is square.

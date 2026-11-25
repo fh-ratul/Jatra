@@ -31,13 +31,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{isSignUp ? "Create your account" : "Welcome back"}</h1>
+        <h1 className="font-display text-[40px] leading-[1.05]">{isSignUp ? "Create your account" : "Sign in"}</h1>
         <p className="text-sm text-muted-foreground">
-          {isSignUp ? "Start planning a trip with your group." : "Sign in to see your trips."}
+          {isSignUp ? "Start planning a trip with your group" : "Pick up where your group left off"}
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={onSubmit} className="space-y-4 [&_input]:h-10 [&_input]:rounded-[10px] [&_input]:px-3 [&_input]:text-[15px]">
         {isSignUp ? (
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
@@ -69,22 +69,22 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {isSignUp ? <p className="text-xs text-muted-foreground">At least 8 characters.</p> : null}
+          {isSignUp ? <p className="text-xs text-muted-foreground">At least 8 characters</p> : null}
         </div>
-        <Button type="submit" className="h-9 w-full">
+        <Button type="submit" className="h-10 w-full rounded-[10px] text-[15px]">
           {isSignUp ? "Create account" : "Sign in"}
         </Button>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
         {isSignUp ? "Already have an account? " : "New to Jatra? "}
-        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-primary hover:underline">
+        <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-accent hover:underline">
           {isSignUp ? "Sign in" : "Create an account"}
         </Link>
       </p>
 
       {!isSignUp ? (
-        <div className="rounded-lg border bg-muted/50 p-3">
+        <div className="rounded-2xl border bg-card p-4">
           <p className="text-xs font-medium">Demo accounts · password Password123!</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {demoAccounts.map((a) => (
@@ -95,7 +95,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
                   setEmail(a.email);
                   setPassword("Password123!");
                 }}
-                className="rounded-md border bg-background px-2 py-1 text-xs hover:border-primary hover:text-primary"
+                className="pressable rounded-md border bg-background px-2.5 py-1 text-xs hover:border-accent/40 hover:text-accent"
               >
                 {a.label}
               </button>

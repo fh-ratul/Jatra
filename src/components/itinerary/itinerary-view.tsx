@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ItemStatusBadge } from "@/components/shared/badges";
 import { ItemFormDialog, type ItemFormValues } from "@/components/itinerary/item-form-dialog";
+import { RailDot } from "@/components/itinerary/rail";
 import { formatLongDate, formatTime, tripDayDate } from "@/lib/format";
 import { previewSave } from "@/lib/preview";
 import { cn } from "@/lib/utils";
@@ -94,31 +95,42 @@ export function ItineraryView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {Array.from({ length: dayCount }, (_, d) => d + 1).map((day) => {
         const dayItems = items.filter((i) => i.day === day);
         return (
-          <section key={day} aria-labelledby={`day-${day}`} className="rounded-xl border bg-card">
-            <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
-              <div className="flex items-baseline gap-2">
-                <h2 id={`day-${day}`} className="font-semibold">
+          <section
+            key={day}
+            aria-labelledby={`day-${day}`}
+            className="grid gap-4 md:grid-cols-[176px_1fr] md:gap-8"
+          >
+            <header className="flex items-end justify-between gap-3 md:flex-col md:items-start md:justify-start md:pt-3">
+              <div>
+                <h2 id={`day-${day}`} className="font-display text-[32px] leading-none">
                   Day {day}
                 </h2>
-                <span className="text-sm text-muted-foreground">{formatLongDate(tripDayDate(tripStart, day))}</span>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {formatLongDate(tripDayDate(tripStart, day))} · {dayItems.length} {dayItems.length === 1 ? "stop" : "stops"}
+                </p>
               </div>
               {canEdit ? (
-                <Button variant="ghost" size="sm" onClick={() => setEditing({ mode: "add", day })}>
+                <Button variant="outline" size="sm" className="md:mt-2" onClick={() => setEditing({ mode: "add", day })}>
                   <Plus /> Add stop
                 </Button>
               ) : null}
             </header>
 
             {dayItems.length === 0 ? (
-              <div className="flex items-center gap-2 px-4 py-6 text-sm text-muted-foreground">
-                <CalendarPlus className="size-4" /> Nothing planned yet.
+              <div className="flex items-center gap-2 rounded-2xl border border-dashed px-5 py-8 text-sm text-muted-foreground">
+                <CalendarPlus className="size-4" strokeWidth={1.75} /> Nothing planned yet
               </div>
             ) : (
-              <ol className="divide-y">
+              <ol className="relative overflow-hidden rounded-2xl border bg-card">
+                {/* The route rail: one dotted line through the day's stops */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-7 bottom-7 left-[97px] border-l-2 border-dotted border-foreground/15 sm:left-[113px]"
+                />
                 {dayItems.map((item, index) => {
                   const cancelled = item.status === "CANCELLED";
                   const affected = item.status === "AFFECTED";
@@ -126,12 +138,14 @@ export function ItineraryView({
                     <li
                       key={item.id}
                       className={cn(
-                        "grid grid-cols-[4.5rem_1fr_auto] items-start gap-3 px-4 py-3",
-                        affected && "bg-warning/40 shadow-[inset_3px_0_0_var(--warning-foreground)]",
+                        "relative grid grid-cols-[3.5rem_20px_1fr_auto] items-start gap-3 px-5 py-4 sm:grid-cols-[4.5rem_20px_1fr_auto] transition-colors duration-150 hover:bg-muted/50",
+                        index > 0 && "border-t border-border/70",
+                        affected && "bg-warning/45 hover:bg-warning/60",
                       )}
                     >
-                      <span className="pt-0.5 text-sm font-medium tabular-nums text-muted-foreground">
-                        {formatTime(item.startTime)}
+                      <span className="pt-px text-sm tabular-nums text-muted-foreground">{formatTime(item.startTime)}</span>
+                      <span className="flex justify-center pt-1.5">
+                        <RailDot status={item.status} />
                       </span>
                       <div className={cn("min-w-0 space-y-1", cancelled && "text-muted-foreground")}>
                         <div className="flex flex-wrap items-center gap-2">
@@ -139,11 +153,11 @@ export function ItineraryView({
                           <ItemStatusBadge status={item.status} />
                         </div>
                         <p className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <MapPin className="size-3.5 shrink-0" /> {item.location}
+                          <MapPin className="size-3.5 shrink-0" strokeWidth={1.75} /> {item.location}
                         </p>
                         {item.notes ? (
                           <p className="flex items-start gap-1 text-sm text-muted-foreground">
-                            <StickyNote className="mt-0.5 size-3.5 shrink-0" /> {item.notes}
+                            <StickyNote className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} /> {item.notes}
                           </p>
                         ) : null}
                         {affected && item.openProposalId ? (
@@ -151,7 +165,7 @@ export function ItineraryView({
                             href={`/trips/${tripId}?tab=proposals`}
                             className="inline-block text-sm font-medium text-warning-foreground underline-offset-4 hover:underline"
                           >
-                            A new time is up for a vote →
+                            A new time is up for a vote
                           </Link>
                         ) : null}
                       </div>

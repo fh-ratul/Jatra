@@ -28,28 +28,28 @@ export function TripTabs({
   }
 
   return (
-    <Tabs value={tab} onValueChange={onChange} className="gap-6">
-      <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b">
-        <TabsTrigger value="itinerary" className="flex-none px-3">
+    <Tabs value={tab} onValueChange={onChange} className="gap-8">
+      <TabsList variant="line" className="h-11! w-full justify-start gap-2 overflow-x-auto rounded-none border-b p-0">
+        <TabsTrigger value="itinerary" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Itinerary
         </TabsTrigger>
-        <TabsTrigger value="proposals" className="flex-none px-3">
+        <TabsTrigger value="proposals" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Proposals
           {openProposals > 0 ? (
-            <span className="rounded-full bg-warning px-1.5 text-xs text-warning-foreground tabular-nums">
+            <span className="rounded-md bg-warning px-1.5 text-xs text-warning-foreground tabular-nums">
               {openProposals}
             </span>
           ) : null}
         </TabsTrigger>
-        <TabsTrigger value="expenses" className="flex-none px-3">
+        <TabsTrigger value="expenses" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Expenses
         </TabsTrigger>
-        <TabsTrigger value="members" className="flex-none px-3">
+        <TabsTrigger value="members" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Members
         </TabsTrigger>
       </TabsList>
       {TRIP_TABS.map((t) => (
-        <TabsContent key={t} value={t}>
+        <TabsContent key={t} value={t} className="animate-enter">
           {panels[t]}
         </TabsContent>
       ))}

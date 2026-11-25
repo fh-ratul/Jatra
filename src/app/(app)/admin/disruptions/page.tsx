@@ -16,8 +16,8 @@ export default function AdminDisruptionsPage() {
       <PageHeader title="Disruptions" description="Admin only. Posting one re-plans every trip it touches." />
       <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
         <DisruptionForm />
-        <section className="rounded-xl border bg-card">
-          <h2 className="border-b px-4 py-3 font-semibold">Posted</h2>
+        <section className="rounded-2xl border bg-card">
+          <h2 className="border-b px-5 py-4 font-medium">Posted</h2>
           <Table>
             <TableHeader>
               <TableRow>

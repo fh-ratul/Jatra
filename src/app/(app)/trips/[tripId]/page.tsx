@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowLeft, CalendarDays, MapPin, UserPlus } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Suspense, ViewTransition } from "react";
+import { ArrowLeft, UserPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RoleBadge } from "@/components/shared/badges";
 import { PeopleStack } from "@/components/shared/person-avatar";
 import { ExpensesView } from "@/components/expenses/expenses-view";
 import { ItineraryView } from "@/components/itinerary/itinerary-view";
 import { MembersView } from "@/components/members/members-view";
 import { ProposalsView } from "@/components/proposals/proposals-view";
+import { TripCover } from "@/components/trips/trip-cover";
 import { TripTabs } from "@/components/trips/trip-tabs";
-import { formatDateRange, tripDayCount } from "@/lib/format";
+import { formatDateRange, roleLabel, tripDayCount } from "@/lib/format";
 import { atLeast } from "@/lib/roles";
 import { getSampleCurrentUser, getSampleTrip } from "@/lib/sample-data";
 import { parseTripTab } from "@/lib/trip-tabs";
@@ -25,23 +24,33 @@ export async function generateMetadata({ params }: PageProps<"/trips/[tripId]">)
 
 function TripSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading trip">
-      <Skeleton className="h-9 w-72" />
-      <Skeleton className="h-4 w-96 max-w-full" />
-      <Skeleton className="h-8 w-full" />
-      <Skeleton className="h-64 w-full rounded-xl" />
+    <div className="space-y-8" aria-busy="true" aria-label="Loading trip">
+      <Skeleton className="h-72 w-full rounded-3xl" />
+      <Skeleton className="h-9 w-80" />
+      <Skeleton className="h-80 w-full rounded-2xl" />
     </div>
   );
 }
 
 export default function TripPage(props: PageProps<"/trips/[tripId]">) {
   return (
-    <div className="space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> All trips
+    <div className="space-y-5">
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" strokeWidth={1.75} /> All trips
       </Link>
-      <Suspense fallback={<TripSkeleton />}>
-        <TripContent {...props} />
+      <Suspense
+        fallback={
+          <ViewTransition exit="skeleton-out" default="none">
+            <TripSkeleton />
+          </ViewTransition>
+        }
+      >
+        <ViewTransition enter="content-in" default="none">
+          <TripContent {...props} />
+        </ViewTransition>
       </Suspense>
     </div>
   );
@@ -64,30 +73,40 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
   const openProposals = trip.proposals.filter((p) => p.status === "OPEN").length;
 
   return (
-    <>
-
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold">{trip.name}</h1>
-            <RoleBadge role={trip.myRole} />
+    <div className="space-y-8">
+      <header className="relative isolate overflow-hidden rounded-3xl bg-ink text-white">
+        <TripCover
+          tripId={trip.id}
+          destination={trip.destination}
+          priority
+          sizes="(min-width: 1152px) 1104px, 100vw"
+          className="absolute inset-0 -z-10"
+        />
+        {/* Neutral scrim so white text stays readable on any photo */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-black/5" />
+        <div className="flex min-h-72 flex-col justify-end gap-6 p-6 sm:min-h-80 sm:p-8 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-3">
+            <p className="text-sm text-white/80">
+              {roleLabel[trip.myRole]} · {trip.destination}
+            </p>
+            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl">{trip.name}</h1>
+            <p className="text-[15px] text-white/85">
+              {formatDateRange(trip.startDate, trip.endDate)} · {dayCount} days · {trip.members.length} people
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="size-4" /> {trip.destination}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CalendarDays className="size-4" /> {formatDateRange(trip.startDate, trip.endDate)} · {dayCount} days
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="rounded-full bg-black/20 p-0.5 backdrop-blur-sm">
+              <PeopleStack people={trip.members} size="default" />
+            </div>
+            {isOwner ? (
+              <Link
+                href={`/trips/${trip.id}?tab=members`}
+                className="pressable inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-white/95 px-3.5 text-sm font-medium text-ink hover:bg-white"
+              >
+                <UserPlus className="size-4" strokeWidth={1.75} /> Invite
+              </Link>
+            ) : null}
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <PeopleStack people={trip.members} />
-          {isOwner ? (
-            <Link href={`/trips/${trip.id}?tab=members`} className={buttonVariants({ variant: "outline" })}>
-              <UserPlus /> Invite
-            </Link>
-          ) : null}
         </div>
       </header>
 
@@ -137,6 +156,6 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
           ),
         }}
       />
-    </>
+    </div>
   );
 }

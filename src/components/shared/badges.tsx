@@ -4,22 +4,26 @@ import { disruptionLabel, roleLabel } from "@/lib/format";
 import type { DisruptionType, ItemStatus, ProposalStatus, Severity, TripRole } from "@/lib/view-types";
 
 const tone = {
-  neutral: "bg-muted text-muted-foreground",
+  neutral: "bg-raised text-muted-foreground",
   green: "bg-success text-success-foreground",
   amber: "bg-warning text-warning-foreground",
   red: "bg-destructive/10 text-destructive",
-  primary: "bg-primary text-primary-foreground",
+  ink: "bg-ink text-ink-foreground",
 } as const;
 
 type Tone = keyof typeof tone;
 
 export function ToneBadge({ t, className, children }: { t: Tone; className?: string; children: React.ReactNode }) {
-  return <Badge className={cn(tone[t], className)}>{children}</Badge>;
+  return <Badge className={cn("rounded-md font-medium", tone[t], className)}>{children}</Badge>;
 }
 
-export function RoleBadge({ role }: { role: TripRole }) {
-  const t: Tone = role === "OWNER" ? "primary" : role === "EDITOR" ? "green" : "neutral";
-  return <ToneBadge t={t}>{roleLabel[role]}</ToneBadge>;
+/** Roles are quiet labels, not loud pills. */
+export function RoleBadge({ role, className }: { role: TripRole; className?: string }) {
+  return (
+    <Badge variant="outline" className={cn("rounded-md font-normal text-muted-foreground", className)}>
+      {roleLabel[role]}
+    </Badge>
+  );
 }
 
 export function ItemStatusBadge({ status }: { status: ItemStatus }) {
@@ -38,7 +42,11 @@ export function ProposalStatusBadge({ status }: { status: ProposalStatus }) {
 }
 
 export function DisruptionBadge({ type }: { type: DisruptionType }) {
-  return <Badge variant="outline">{disruptionLabel[type]}</Badge>;
+  return (
+    <Badge variant="outline" className="rounded-md font-normal">
+      {disruptionLabel[type]}
+    </Badge>
+  );
 }
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
