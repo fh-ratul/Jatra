@@ -8,20 +8,29 @@ import { CreateTripDialog } from "@/components/trips/create-trip-dialog";
 import { JoinTripDialog } from "@/components/trips/join-trip-dialog";
 import { TripCard, UpNextCard } from "@/components/trips/trip-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSampleTrips } from "@/lib/sample-data";
+import { requirePageUser } from "@/server/session";
+import { listTripsForUser } from "@/server/services/trips";
 
 export const metadata: Metadata = { title: "Trips" };
 
-function daysUntil(date: string, now: Date) {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  return Math.round((new Date(`${date}T00:00:00Z`).getTime() - today) / 86_400_000);
+function daysUntil(date: string, today: string) {
+  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+}
+
+function whenLabel(trip: { startDate: string; endDate: string }, today: string) {
+  if (trip.endDate < today) return "Last trip";
+  if (trip.startDate <= today) return "Happening now";
+  const days = daysUntil(trip.startDate, today);
+  return days === 1 ? "Up next · tomorrow" : `Up next · in ${days} days`;
 }
 
 async function Trips() {
   await connection();
-  // Phase 3: trips service for the session user.
-  const trips = [...getSampleTrips()].sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const now = new Date();
+  const user = await requirePageUser();
+  const today = new Date().toISOString().slice(0, 10);
+  // Upcoming and ongoing trips first (nearest first), then past trips.
+  const all = await listTripsForUser(user.id);
+  const trips = [...all.filter((t) => t.endDate >= today), ...all.filter((t) => t.endDate < today).reverse()];
 
   if (trips.length === 0) {
     return (
@@ -37,10 +46,10 @@ async function Trips() {
   const [next, ...rest] = trips;
   return (
     <div className="space-y-12">
-      <UpNextCard trip={next} daysAway={daysUntil(next.startDate, now)} />
+      <UpNextCard trip={next} when={whenLabel(next, today)} />
       {rest.length > 0 ? (
         <section className="space-y-5">
-          <h2 className="text-sm font-medium text-muted-foreground">Later</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">More trips</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((trip, i) => (
               <TripCard key={trip.id} trip={trip} index={i + 1} />

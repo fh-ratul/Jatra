@@ -25,8 +25,9 @@ import {
 import { ItemStatusBadge } from "@/components/shared/badges";
 import { ItemFormDialog, type ItemFormValues } from "@/components/itinerary/item-form-dialog";
 import { RailDot } from "@/components/itinerary/rail";
+import { api } from "@/lib/api";
 import { formatLongDate, formatTime, tripDayDate } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { ItineraryItemView } from "@/lib/view-types";
 
@@ -41,61 +42,48 @@ export function ItineraryView({
   tripStart,
   dayCount,
   canEdit,
-  initialItems,
+  items: unsorted,
 }: {
   tripId: string;
   tripStart: string;
   dayCount: number;
   canEdit: boolean;
-  initialItems: ItineraryItemView[];
+  items: ItineraryItemView[];
 }) {
-  const [items, setItems] = useState(() => sortItems(initialItems));
+  const items = sortItems(unsorted);
   const [editing, setEditing] = useState<Editing>(null);
+  const { run, pending } = useAction();
+  const base = `/api/trips/${tripId}/items`;
 
   function move(item: ItineraryItemView, direction: -1 | 1) {
-    const dayItems = items.filter((i) => i.day === item.day);
-    const index = dayItems.findIndex((i) => i.id === item.id);
-    const swap = dayItems[index + direction];
-    if (!swap) return;
-    setItems((all) =>
-      sortItems(
-        all.map((i) =>
-          i.id === item.id ? { ...i, position: swap.position } : i.id === swap.id ? { ...i, position: item.position } : i,
-        ),
-      ),
-    );
-    previewSave("Order updated");
+    const ids = items.filter((i) => i.day === item.day).map((i) => i.id);
+    const index = ids.indexOf(item.id);
+    const target = index + direction;
+    if (target < 0 || target >= ids.length) return;
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    void run(() => api(`${base}/reorder`, { body: { day: item.day, itemIds: ids } }), { success: "Order updated" });
   }
 
-  function save(values: ItemFormValues) {
-    if (editing?.mode === "edit") {
-      setItems((all) => sortItems(all.map((i) => (i.id === editing.item.id ? { ...i, ...values } : i))));
-      previewSave("Stop updated");
-    } else {
-      const position = items.filter((i) => i.day === values.day).length;
-      setItems((all) =>
-        sortItems([
-          ...all,
-          { ...values, id: `tmp-${Date.now()}`, position, status: "PLANNED", openProposalId: null },
-        ]),
-      );
-      previewSave(`Added “${values.title}”`);
-    }
-    setEditing(null);
+  async function save(values: ItemFormValues) {
+    const result =
+      editing?.mode === "edit"
+        ? await run(() => api(`${base}/${editing.item.id}`, { method: "PATCH", body: values }), { success: "Stop updated" })
+        : await run(() => api(base, { body: values }), { success: `Added “${values.title}”` });
+    if (result !== undefined) setEditing(null);
   }
 
-  function setStatus(item: ItineraryItemView, status: ItineraryItemView["status"]) {
-    setItems((all) => all.map((i) => (i.id === item.id ? { ...i, status } : i)));
-    previewSave(status === "CANCELLED" ? "Stop cancelled" : "Stop restored");
+  function setStatus(item: ItineraryItemView, status: "PLANNED" | "CANCELLED") {
+    void run(() => api(`${base}/${item.id}`, { method: "PATCH", body: { status } }), {
+      success: status === "CANCELLED" ? "Stop cancelled" : "Stop restored",
+    });
   }
 
   function remove(item: ItineraryItemView) {
-    setItems((all) => all.filter((i) => i.id !== item.id));
-    previewSave(`Deleted “${item.title}”`);
+    void run(() => api(`${base}/${item.id}`, { method: "DELETE" }), { success: `Deleted “${item.title}”` });
   }
 
   return (
-    <div className="space-y-10">
+    <div className={cn("space-y-10 transition-opacity duration-200", pending && "opacity-70")} aria-busy={pending}>
       {Array.from({ length: dayCount }, (_, d) => d + 1).map((day) => {
         const dayItems = items.filter((i) => i.day === day);
         return (
@@ -216,6 +204,7 @@ export function ItineraryView({
           dayCount={dayCount}
           initial={editing.mode === "edit" ? editing.item : { day: editing.day }}
           onSave={save}
+          pending={pending}
         />
       ) : null}
     </div>

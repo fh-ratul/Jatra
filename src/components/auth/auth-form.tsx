@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { previewSave } from "@/lib/preview";
+import { authClient } from "@/lib/auth-client";
 
 const demoAccounts = [
   { email: "admin@jatra.test", label: "Admin" },
@@ -15,17 +15,39 @@ const demoAccounts = [
   { email: "nadia@jatra.test", label: "Nadia · viewer" },
 ];
 
+/** Only follow same-site paths from ?next= (no open redirects). */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+}
+
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const isSignUp = mode === "sign-up";
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Phase 2: authClient.signIn.email / signUp.email
-    previewSave(isSignUp ? "Account created" : "Signed in");
-    router.push("/dashboard");
+    setError(null);
+    setPending(true);
+    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
+    const { error: authError } = isSignUp
+      ? await authClient.signUp.email({ name, email, password })
+      : await authClient.signIn.email({ email, password });
+    if (authError) {
+      setPending(false);
+      setError(
+        authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD"
+          ? "That email and password don't match"
+          : (authError.message ?? "Something went wrong, please try again"),
+      );
+      return;
+    }
+    router.push(nextPath());
+    router.refresh();
   }
 
   return (
@@ -71,8 +93,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           />
           {isSignUp ? <p className="text-xs text-muted-foreground">At least 8 characters</p> : null}
         </div>
-        <Button type="submit" className="h-10 w-full rounded-[10px] text-[15px]">
-          {isSignUp ? "Create account" : "Sign in"}
+        {error ? (
+          <p role="alert" className="rounded-[10px] bg-destructive/8 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" disabled={pending} className="h-10 w-full rounded-[10px] text-[15px]">
+          {pending ? (isSignUp ? "Creating account…" : "Signing in…") : isSignUp ? "Create account" : "Sign in"}
         </Button>
       </form>
 

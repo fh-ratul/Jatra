@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowRight, HandCoins, Receipt } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, HandCoins, Receipt, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
 import { formatBDT, formatShortDate } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { api } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { BalanceView, ExpenseView, MemberView, SettlementView, TransferView } from "@/lib/view-types";
 
@@ -30,39 +30,42 @@ function Stat({ label, value, hint, tone }: { label: string; value: string; hint
 }
 
 export function ExpensesView({
+  tripId,
   meId,
   isOwner,
   canAdd,
   members,
-  initialExpenses,
+  expenses,
   balances,
-  initialTransfers,
-  initialSettlements,
+  transfers,
+  settlements,
 }: {
+  tripId: string;
   meId: string;
   isOwner: boolean;
   canAdd: boolean;
   members: MemberView[];
-  initialExpenses: ExpenseView[];
+  expenses: ExpenseView[];
   balances: BalanceView[];
-  initialTransfers: TransferView[];
-  initialSettlements: SettlementView[];
+  transfers: TransferView[];
+  settlements: SettlementView[];
 }) {
-  const [expenses, setExpenses] = useState(initialExpenses);
-  const [transfers, setTransfers] = useState(initialTransfers);
-  const [settlements, setSettlements] = useState(initialSettlements);
-
+  const { run, pending } = useAction();
   const total = expenses.reduce((sum, e) => sum + e.amount, 0);
   const mine = balances.find((b) => b.user.id === meId);
   const maxAbs = Math.max(1, ...balances.map((b) => Math.abs(b.net)));
 
   function markPaid(t: TransferView) {
-    setTransfers((all) => all.filter((x) => x !== t));
-    setSettlements((all) => [
-      { id: `tmp-${Date.now()}`, from: t.from, to: t.to, amount: t.amount, createdAt: new Date().toISOString() },
-      ...all,
-    ]);
-    previewSave(`${t.from.name} paid ${t.to.name} ${formatBDT(t.amount)}`);
+    void run(
+      () => api(`/api/trips/${tripId}/settlements`, { body: { fromUserId: t.from.id, toUserId: t.to.id, amount: t.amount } }),
+      { success: `Recorded: ${t.from.name} paid ${t.to.name} ${formatBDT(t.amount)}` },
+    );
+  }
+
+  function removeExpense(e: ExpenseView) {
+    void run(() => api(`/api/trips/${tripId}/expenses/${e.id}`, { method: "DELETE" }), {
+      success: `Deleted “${e.description}”`,
+    });
   }
 
   return (
@@ -87,24 +90,17 @@ export function ExpensesView({
           <header className="flex items-center justify-between border-b px-5 py-3">
             <h2 className="font-medium">Expenses</h2>
             {canAdd ? (
-              <AddExpenseDialog
-                members={members}
-                meId={meId}
-                onAdd={(e) => {
-                  setExpenses((all) => [e, ...all]);
-                  previewSave(`Added “${e.description}”`);
-                }}
-              />
+              <AddExpenseDialog tripId={tripId} members={members} meId={meId} />
             ) : null}
           </header>
           {expenses.length === 0 ? (
             <div className="p-4">
-              <EmptyState icon={Receipt} title="No expenses yet" description="Add the first one and Jatra keeps the balances." />
+              <EmptyState icon={Receipt} title="No expenses yet" description="Add the first one and Jatra keeps the balances" />
             </div>
           ) : (
             <ul className="divide-y">
               {expenses.map((e) => (
-                <li key={e.id} className="flex items-start gap-3 px-4 py-3">
+                <li key={e.id} className="group flex items-start gap-3 px-5 py-4">
                   <PersonAvatar person={e.paidBy} size="sm" />
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <p className="font-medium">{e.description}</p>
@@ -117,6 +113,18 @@ export function ExpensesView({
                     </p>
                   </div>
                   <p className="font-medium tabular-nums">{formatBDT(e.amount)}</p>
+                  {canAdd ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="-mr-1 text-muted-foreground hover:text-destructive"
+                      aria-label={`Delete ${e.description}`}
+                      disabled={pending}
+                      onClick={() => removeExpense(e)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -174,7 +182,7 @@ export function ExpensesView({
                         <span className="font-medium tabular-nums">{formatBDT(t.amount)}</span>
                       </div>
                       {canMark ? (
-                        <Button size="xs" variant="outline" onClick={() => markPaid(t)}>
+                        <Button size="xs" variant="outline" disabled={pending} onClick={() => markPaid(t)}>
                           Mark paid
                         </Button>
                       ) : null}

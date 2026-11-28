@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowRight, Check, CloudRain, Construction, Megaphone, Truck, Vote, X } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DisruptionBadge, ProposalStatusBadge } from "@/components/shared/badges";
+import { majorityThreshold as majority } from "@/server/domain/voting";
+import { api } from "@/lib/api";
 import { formatLongDate, formatRelative, formatShortDate, formatTime, tripDayDate } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { DisruptionType, ProposalView, VoteValue } from "@/lib/view-types";
 
@@ -17,10 +18,11 @@ const disruptionIcon: Record<DisruptionType, typeof CloudRain> = {
   STRIKE: Megaphone,
 };
 
-/** Majority of OWNER + EDITORs: strictly more than half. Mirrors domain/voting.ts (Phase 4). */
-function majority(eligible: number) {
-  return Math.floor(eligible / 2) + 1;
-}
+const outcomeMessage = {
+  OPEN: "Vote saved",
+  APPLIED: "Majority reached: the stop has moved",
+  REJECTED: "Majority reached: the original plan stays",
+} as const;
 
 function Slot({ tripStart, day, time, muted }: { tripStart: string; day: number; time: string; muted?: boolean }) {
   return (
@@ -34,40 +36,35 @@ function Slot({ tripStart, day, time, muted }: { tripStart: string; day: number;
 }
 
 export function ProposalsView({
+  tripId,
   tripStart,
   canVote,
   isOwner,
-  initialProposals,
+  proposals,
   now,
 }: {
+  tripId: string;
   tripStart: string;
   canVote: boolean;
   isOwner: boolean;
-  initialProposals: ProposalView[];
+  proposals: ProposalView[];
   now: string;
 }) {
-  const [proposals, setProposals] = useState(initialProposals);
+  const { run, pending } = useAction();
   const open = proposals.filter((p) => p.status === "OPEN");
   const history = proposals.filter((p) => p.status !== "OPEN");
-
-  function update(id: string, change: (p: ProposalView) => ProposalView) {
-    setProposals((all) => all.map((p) => (p.id === id ? change(p) : p)));
-  }
+  const base = `/api/trips/${tripId}/proposals`;
 
   function vote(p: ProposalView, value: VoteValue) {
-    update(p.id, (prev) => {
-      const approvals = prev.approvals - (prev.myVote === "APPROVE" ? 1 : 0) + (value === "APPROVE" ? 1 : 0);
-      const rejections = prev.rejections - (prev.myVote === "REJECT" ? 1 : 0) + (value === "REJECT" ? 1 : 0);
-      const need = majority(prev.eligible);
-      const status = approvals >= need ? "APPLIED" : rejections >= need ? "REJECTED" : "OPEN";
-      return { ...prev, approvals, rejections, myVote: value, status, resolvedAt: status === "OPEN" ? null : now };
+    void run(() => api<{ status: keyof typeof outcomeMessage }>(`${base}/${p.id}/vote`, { method: "PUT", body: { value } }), {
+      success: (r) => outcomeMessage[r.status],
     });
-    previewSave(value === "APPROVE" ? "You approved the new time" : "You voted to keep the original plan");
   }
 
-  function resolve(p: ProposalView, status: "APPLIED" | "REJECTED") {
-    update(p.id, (prev) => ({ ...prev, status, resolvedAt: now }));
-    previewSave(status === "APPLIED" ? `Moved “${p.itemTitle}”` : "Proposal rejected");
+  function resolve(p: ProposalView, decision: "apply" | "reject") {
+    void run(() => api(`${base}/${p.id}/${decision}`, { method: "POST" }), {
+      success: decision === "apply" ? `Moved “${p.itemTitle}”` : "Kept the original plan",
+    });
   }
 
   return (
@@ -76,7 +73,7 @@ export function ProposalsView({
         <EmptyState
           icon={Vote}
           title="Nothing to vote on"
-          description="When a disruption hits a stop on your plan, Jatra suggests a new time here for the group to approve."
+          description="When a disruption hits a stop on your plan, Jatra suggests a new time here for the group to approve"
         />
       ) : (
         <div className="space-y-4">
@@ -138,7 +135,7 @@ export function ProposalsView({
                         size="sm"
                         variant={p.myVote === "APPROVE" ? "default" : "outline"}
                         aria-pressed={p.myVote === "APPROVE"}
-                        disabled={!p.suggestedDay}
+                        disabled={pending || !p.suggestedDay}
                         onClick={() => vote(p, "APPROVE")}
                       >
                         <Check /> Approve
@@ -147,6 +144,7 @@ export function ProposalsView({
                         size="sm"
                         variant={p.myVote === "REJECT" ? "secondary" : "outline"}
                         aria-pressed={p.myVote === "REJECT"}
+                        disabled={pending}
                         onClick={() => vote(p, "REJECT")}
                       >
                         <X /> Keep original
@@ -154,10 +152,10 @@ export function ProposalsView({
                     </div>
                     {isOwner ? (
                       <div className="flex gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => resolve(p, "REJECTED")}>
+                        <Button size="sm" variant="ghost" disabled={pending} onClick={() => resolve(p, "reject")}>
                           Reject now
                         </Button>
-                        <Button size="sm" variant="ghost" disabled={!p.suggestedDay} onClick={() => resolve(p, "APPLIED")}>
+                        <Button size="sm" variant="ghost" disabled={pending || !p.suggestedDay} onClick={() => resolve(p, "apply")}>
                           Apply now
                         </Button>
                       </div>

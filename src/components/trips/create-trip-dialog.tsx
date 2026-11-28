@@ -14,17 +14,26 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { previewSave } from "@/lib/preview";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+import { useAction } from "@/lib/use-action";
 
 export function CreateTripDialog() {
+  const router = useRouter();
+  const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [start, setStart] = useState("");
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = new FormData(event.currentTarget).get("name");
-    previewSave(`Created “${String(name)}”`);
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const trip = await run(() => api<{ id: string }>("/api/trips", { body: form }), {
+      success: `Created “${String(form.name)}”. Add your first stops and invite the group`,
+      refresh: false,
+    });
+    if (!trip) return;
     setOpen(false);
+    router.push(`/trips/${trip.id}`);
   }
 
   return (
@@ -36,7 +45,7 @@ export function CreateTripDialog() {
         <form onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Plan a new trip</DialogTitle>
-            <DialogDescription>You&apos;ll be the owner. Invite your group once it&apos;s created.</DialogDescription>
+            <DialogDescription>You&apos;ll be the owner. Invite your group once it&apos;s created</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="trip-name">Trip name</Label>
@@ -64,7 +73,7 @@ export function CreateTripDialog() {
             </div>
           </div>
           <DialogFooter>
-            <Button type="submit">Create trip</Button>
+            <Button type="submit" disabled={pending}>{pending ? "Creating…" : "Create trip"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

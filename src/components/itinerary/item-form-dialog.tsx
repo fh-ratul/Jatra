@@ -26,13 +26,15 @@ export function ItemFormDialog({
   dayCount,
   initial,
   onSave,
+  pending = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tripStart: string;
   dayCount: number;
   initial: Partial<ItemFormValues> & { id?: string };
-  onSave: (values: ItemFormValues) => void;
+  onSave: (values: ItemFormValues) => void | Promise<void>;
+  pending?: boolean;
 }) {
   const isEdit = Boolean(initial.id);
   const [day, setDay] = useState(String(initial.day ?? 1));
@@ -45,7 +47,7 @@ export function ItemFormDialog({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const notes = String(form.get("notes") ?? "").trim();
-    onSave({
+    void onSave({
       day: Number(day),
       startTime: String(form.get("startTime")),
       title: String(form.get("title")).trim(),
@@ -61,7 +63,7 @@ export function ItemFormDialog({
         <form key={initial.id ?? `new-${initial.day}`} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit stop" : "Add a stop"}</DialogTitle>
-            <DialogDescription>Stops take one-hour slots between 8 am and 8 pm.</DialogDescription>
+            <DialogDescription>Include the area so disruptions there can find this stop</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-[1fr_8rem] gap-3">
             <div className="space-y-2">
@@ -103,14 +105,13 @@ export function ItemFormDialog({
               defaultValue={initial.location}
               placeholder="Gowainghat, Sylhet"
             />
-            <p className="text-xs text-muted-foreground">Include the area name so disruptions can match it.</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="item-notes">Notes (optional)</Label>
             <Textarea id="item-notes" name="notes" maxLength={500} rows={2} defaultValue={initial.notes ?? ""} />
           </div>
           <DialogFooter>
-            <Button type="submit">{isEdit ? "Save changes" : "Add stop"}</Button>
+            <Button type="submit" disabled={pending}>{pending ? "Saving…" : isEdit ? "Save changes" : "Add stop"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

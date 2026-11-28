@@ -47,9 +47,8 @@ export function TripCard({ trip, index = 0 }: { trip: TripSummary; index?: numbe
   );
 }
 
-export function UpNextCard({ trip, daysAway }: { trip: TripSummary; daysAway: number }) {
+export function UpNextCard({ trip, when }: { trip: TripSummary; when: string }) {
   const days = tripDayCount(trip.startDate, trip.endDate);
-  const when = daysAway <= 0 ? "Happening now" : daysAway === 1 ? "Tomorrow" : `In ${daysAway} days`;
   return (
     <Link
       href={`/trips/${trip.id}`}
@@ -65,7 +64,7 @@ export function UpNextCard({ trip, daysAway }: { trip: TripSummary; daysAway: nu
       <div className="flex flex-col gap-6 p-6 sm:p-8">
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Up next · <span className="text-foreground">{when}</span>
+            {when}
           </p>
           <h2 className="font-display text-[40px] leading-[1.05]">{trip.name}</h2>
           <p className="text-[15px] text-muted-foreground">

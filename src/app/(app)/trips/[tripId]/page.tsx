@@ -14,12 +14,23 @@ import { TripCover } from "@/components/trips/trip-cover";
 import { TripTabs } from "@/components/trips/trip-tabs";
 import { formatDateRange, roleLabel, tripDayCount } from "@/lib/format";
 import { atLeast } from "@/lib/roles";
-import { getSampleCurrentUser, getSampleTrip } from "@/lib/sample-data";
+import { requireTripRole } from "@/server/authz";
+import { db } from "@/server/db";
+import { HttpError } from "@/server/http";
+import { getCurrentUser, requirePageUser } from "@/server/session";
+import { getTripDetail } from "@/server/services/trips";
 import { parseTripTab } from "@/lib/trip-tabs";
 
+// Only members see the trip name in the tab title; everyone else gets a generic one.
 export async function generateMetadata({ params }: PageProps<"/trips/[tripId]">): Promise<Metadata> {
   const { tripId } = await params;
-  return { title: getSampleTrip(tripId)?.name ?? "Trip" };
+  const user = await getCurrentUser();
+  if (!user) return { title: "Trip" };
+  const membership = await db.tripMember.findUnique({
+    where: { tripId_userId: { tripId, userId: user.id } },
+    select: { trip: { select: { name: true } } },
+  });
+  return { title: membership?.trip.name ?? "Trip" };
 }
 
 function TripSkeleton() {
@@ -59,12 +70,15 @@ export default function TripPage(props: PageProps<"/trips/[tripId]">) {
 async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]">) {
   const { tripId } = await params;
   const { tab } = await searchParams;
-  // Phase 3: requireTripRole(user.id, tripId, "VIEWER") + trip service.
-  const trip = getSampleTrip(tripId);
-  if (!trip) notFound();
-
-  const me = getSampleCurrentUser();
-  await connection(); // request-time render: "now" must not be baked into a prerender
+  await connection();
+  const me = await requirePageUser();
+  try {
+    await requireTripRole(me.id, tripId, "VIEWER");
+  } catch (error) {
+    if (error instanceof HttpError) notFound(); // missing trip or not a member: same answer
+    throw error;
+  }
+  const trip = await getTripDetail(tripId, me.id);
   const now = new Date().toISOString();
   const initialTab = parseTripTab(tab);
   const dayCount = tripDayCount(trip.startDate, trip.endDate);
@@ -121,37 +135,40 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
               tripStart={trip.startDate}
               dayCount={dayCount}
               canEdit={canEdit}
-              initialItems={trip.items}
+              items={trip.items}
             />
           ),
           proposals: (
             <ProposalsView
+              tripId={trip.id}
               tripStart={trip.startDate}
               canVote={canEdit}
               isOwner={isOwner}
-              initialProposals={trip.proposals}
+              proposals={trip.proposals}
               now={now}
             />
           ),
           expenses: (
             <ExpensesView
+              tripId={trip.id}
               meId={me.id}
               isOwner={isOwner}
               canAdd={canEdit}
               members={trip.members}
-              initialExpenses={trip.expenses}
+              expenses={trip.expenses}
               balances={trip.balances}
-              initialTransfers={trip.transfers}
-              initialSettlements={trip.settlements}
+              transfers={trip.transfers}
+              settlements={trip.settlements}
             />
           ),
           members: (
             <MembersView
+              tripId={trip.id}
               tripName={trip.name}
               meId={me.id}
               myRole={trip.myRole}
-              initialMembers={trip.members}
-              initialInvites={trip.invites}
+              members={trip.members}
+              invites={trip.invites}
             />
           ),
         }}

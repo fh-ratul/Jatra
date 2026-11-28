@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { api } from "@/lib/api";
 import { disruptionLabel } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { useAction } from "@/lib/use-action";
 import type { DisruptionType, Severity } from "@/lib/view-types";
 
 const typeOptions = (Object.keys(disruptionLabel) as DisruptionType[]).map((t) => ({ value: t, label: disruptionLabel[t] }));
@@ -18,26 +19,40 @@ const severityOptions: { value: Severity; label: string }[] = [
   { value: "HIGH", label: "High" },
 ];
 
+type Result = { affectedItems: number; affectedTrips: number };
+
+function summary(location: string, r: Result) {
+  if (r.affectedItems === 0) return `Posted for ${location}. No planned stops were affected`;
+  const stops = `${r.affectedItems} ${r.affectedItems === 1 ? "stop" : "stops"}`;
+  const trips = `${r.affectedTrips} ${r.affectedTrips === 1 ? "trip" : "trips"}`;
+  return `Posted for ${location}: ${stops} in ${trips} now have a new time up for a vote`;
+}
+
 export function DisruptionForm() {
+  const { run, pending } = useAction();
   const [type, setType] = useState<DisruptionType>("WEATHER");
   const [severity, setSeverity] = useState<Severity>("MEDIUM");
   const [start, setStart] = useState("");
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    // Phase 4: POST /api/disruptions → { affectedItems, affectedTrips }
-    previewSave(`Disruption posted for ${String(form.get("location"))}. Matching stops get flagged and proposals are sent.`);
-    event.currentTarget.reset();
+    const formEl = event.currentTarget;
+    const form = Object.fromEntries(new FormData(formEl));
+    const location = String(form.location);
+    const result = await run(() => api<Result>("/api/disruptions", { body: { ...form, type, severity } }), {
+      success: (r) => summary(location, r),
+    });
+    if (!result) return;
+    formEl.reset();
     setStart("");
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-4">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5">
       <div className="space-y-1">
         <h2 className="font-medium">Post a disruption</h2>
         <p className="text-sm text-muted-foreground">
-          Stops whose location contains this place, on these dates, are marked affected and moved by vote.
+          Stops whose location contains this place, on these dates, are marked affected and moved by vote
         </p>
       </div>
       <div className="space-y-2">
@@ -68,8 +83,8 @@ export function DisruptionForm() {
         <Label htmlFor="d-note">Note for travellers</Label>
         <Textarea id="d-note" name="note" rows={3} maxLength={300} placeholder="Heavy rain warning; river boats suspended" />
       </div>
-      <Button type="submit" className="w-full">
-        <Send /> Post and re-plan
+      <Button type="submit" className="h-10 w-full" disabled={pending}>
+        <Send /> {pending ? "Re-planning trips…" : "Post and re-plan"}
       </Button>
     </form>
   );

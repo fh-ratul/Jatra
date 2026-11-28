@@ -15,27 +15,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { equalSplit } from "@/server/domain/splits";
+import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
-import type { ExpenseView, Person, SplitType } from "@/lib/view-types";
+import type { Person, SplitType } from "@/lib/view-types";
 
-/** Equal split in whole taka; leftover taka go one each to the first participants. Mirrors domain/splits.ts. */
-function equalShares(amount: number, count: number): number[] {
-  if (count === 0) return [];
-  const base = Math.floor(amount / count);
-  const remainder = amount - base * count;
-  return Array.from({ length: count }, (_, i) => base + (i < remainder ? 1 : 0));
-}
-
-export function AddExpenseDialog({
-  members,
-  meId,
-  onAdd,
-}: {
-  members: Person[];
-  meId: string;
-  onAdd: (expense: ExpenseView) => void;
-}) {
+export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; members: Person[]; meId: string }) {
+  const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [description, setDescription] = useState("");
   const [amountText, setAmountText] = useState("");
@@ -46,7 +34,8 @@ export function AddExpenseDialog({
 
   const amount = Number.parseInt(amountText, 10) || 0;
   const participants = members.filter((m) => included.includes(m.id));
-  const equal = equalShares(amount, participants.length);
+  // Same rule as the server, so the preview matches what gets saved.
+  const equalById = new Map(equalSplit(amount, participants.map((p) => p.id)).map((s) => [s.userId, s.amount]));
   const customTotal = members.reduce((sum, m) => sum + (Number.parseInt(custom[m.id] ?? "", 10) || 0), 0);
   const customDiff = amount - customTotal;
   const valid =
@@ -63,25 +52,24 @@ export function AddExpenseDialog({
     setCustom({});
   }
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!valid) return;
-    const paidBy = members.find((m) => m.id === paidById) ?? members[0];
-    const splits =
+    const common = { description: description.trim(), amount, paidById };
+    const body =
       splitType === "EQUAL"
-        ? participants.map((user, i) => ({ user, amount: equal[i] }))
-        : members
-            .map((user) => ({ user, amount: Number.parseInt(custom[user.id] ?? "", 10) || 0 }))
-            .filter((s) => s.amount > 0);
-    onAdd({
-      id: `tmp-${crypto.randomUUID()}`,
-      description: description.trim(),
-      amount,
-      paidBy,
-      splitType,
-      createdAt: new Date().toISOString(),
-      splits,
+        ? { ...common, splitType, participantIds: participants.map((p) => p.id) }
+        : {
+            ...common,
+            splitType,
+            shares: members
+              .map((m) => ({ userId: m.id, amount: Number.parseInt(custom[m.id] ?? "", 10) || 0 }))
+              .filter((s) => s.amount > 0),
+          };
+    const saved = await run(() => api(`/api/trips/${tripId}/expenses`, { body }), {
+      success: `Added “${common.description}” (${formatBDT(amount)})`,
     });
+    if (saved === undefined) return;
     setOpen(false);
     reset();
   }
@@ -156,7 +144,6 @@ export function AddExpenseDialog({
 
             <ul className="divide-y rounded-lg border">
               {members.map((m) => {
-                const shareIndex = participants.findIndex((p) => p.id === m.id);
                 return (
                   <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                     {splitType === "EQUAL" ? (
@@ -173,7 +160,7 @@ export function AddExpenseDialog({
                           {m.name}
                         </label>
                         <span className="text-muted-foreground tabular-nums">
-                          {shareIndex >= 0 && amount > 0 ? formatBDT(equal[shareIndex]) : "—"}
+                          {amount > 0 && equalById.has(m.id) ? formatBDT(equalById.get(m.id) ?? 0) : "—"}
                         </span>
                       </>
                     ) : (
@@ -208,7 +195,7 @@ export function AddExpenseDialog({
           </fieldset>
 
           <DialogFooter>
-            <Button type="submit" disabled={!valid}>
+            <Button type="submit" disabled={!valid || pending}>
               Add expense
             </Button>
           </DialogFooter>

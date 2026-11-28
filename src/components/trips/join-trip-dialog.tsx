@@ -34,7 +34,7 @@ export function JoinTripDialog() {
         <form onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Join a trip</DialogTitle>
-            <DialogDescription>Enter the 8-character code a trip owner shared with you.</DialogDescription>
+            <DialogDescription>Enter the 8-character code a trip owner shared with you</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="invite-code">Invite code</Label>

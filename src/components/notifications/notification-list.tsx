@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { BellOff, CalendarClock, CloudRain, HandCoins, Receipt, UserPlus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { api } from "@/lib/api";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { NotificationType, NotificationView } from "@/lib/view-types";
@@ -23,13 +25,20 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
   const unread = items.filter((n) => !n.read).length;
   const shown = filter === "unread" ? items.filter((n) => !n.read) : items;
 
+  // Optimistic: the list updates at once, the request saves it in the background.
   function markRead(id: string) {
     setItems((all) => all.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    void api(`/api/notifications/${id}`, { method: "PATCH" }).catch(() => toast.error("Couldn't mark it as read"));
+  }
+
+  function markAll() {
+    setItems((all) => all.map((n) => ({ ...n, read: true })));
+    void api("/api/notifications/read-all", { method: "POST" }).catch(() => toast.error("Couldn't mark them as read"));
   }
 
   return (
     <section className="rounded-2xl border bg-card">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
         <div className="inline-flex rounded-lg bg-muted p-[3px]" role="tablist" aria-label="Filter">
           {(["all", "unread"] as const).map((f) => (
             <button
@@ -51,7 +60,7 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
           variant="ghost"
           size="sm"
           disabled={unread === 0}
-          onClick={() => setItems((all) => all.map((n) => ({ ...n, read: true })))}
+          onClick={markAll}
         >
           Mark all read
         </Button>
@@ -62,7 +71,7 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
           <EmptyState
             icon={BellOff}
             title={filter === "unread" ? "No unread notifications" : "No notifications yet"}
-            description="Disruptions, votes, expenses and new members show up here."
+            description="Disruptions, votes, expenses and new members show up here"
           />
         </div>
       ) : (

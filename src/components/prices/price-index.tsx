@@ -18,14 +18,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimpleSelect } from "@/components/shared/simple-select";
 import { ToneBadge } from "@/components/shared/badges";
+import { DAILY_REPORT_LIMIT as DAILY_LIMIT, LOW_CONFIDENCE_COUNT as LOW_CONFIDENCE, judgeQuote } from "@/server/domain/price-stats";
+import { api } from "@/lib/api";
 import { categoryLabel, formatBDT } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { PriceCategory, PriceStatView } from "@/lib/view-types";
-
-const DAILY_LIMIT = 20;
-const OVERPRICED_FACTOR = 1.2;
-const LOW_CONFIDENCE = 3;
 
 const categories = Object.keys(categoryLabel) as PriceCategory[];
 const categoryOptions = categories.map((c) => ({ value: c, label: categoryLabel[c] }));
@@ -55,14 +53,15 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
   const [amountText, setAmountText] = useState("");
   const stat = stats.find((s) => s.itemKey === itemKey);
   const amount = Number.parseInt(amountText, 10);
-  const limit = stat ? Math.round(stat.p75 * OVERPRICED_FACTOR) : 0;
   const checked = stat && Number.isFinite(amount) && amount > 0;
-  const overpriced = checked && amount > limit;
+  // Same rule as GET /api/prices/check: over p75 × 1.2 is overpriced.
+  const { verdict, limit } = judgeQuote(checked ? amount : 0, stat ?? null);
+  const overpriced = checked && verdict === "OVERPRICED";
 
   return (
-    <section className="rounded-2xl border bg-card p-4">
+    <section className="rounded-2xl border bg-card p-5">
       <h2 className="font-medium">Check a quote</h2>
-      <p className="mb-4 text-sm text-muted-foreground">Someone quoted you a price? See how it compares.</p>
+      <p className="mb-4 text-sm text-muted-foreground">Someone quoted you a price? See how it compares</p>
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <div className="space-y-1.5">
           <Label htmlFor="quote-item">Item</Label>
@@ -99,19 +98,19 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
               <p className="font-medium">
                 {overpriced
                   ? `Overpriced: ${formatBDT(amount - stat.median)} above the typical price`
-                  : amount < stat.p25
+                  : verdict === "GOOD_DEAL"
                     ? "A good deal, below what most people paid"
                     : "Looks fair"}
               </p>
               <p className="opacity-90">
                 Typical {formatBDT(stat.median)}, most pay {formatBDT(stat.p25)}–{formatBDT(stat.p75)}. Anything over{" "}
-                {formatBDT(limit)} is flagged. Based on {stat.count} reports.
+                {formatBDT(limit ?? 0)} is flagged. Based on {stat.count} {stat.count === 1 ? "report" : "reports"}.
               </p>
             </div>
           </div>
         ) : (
           <p className="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">
-            Enter the quoted amount to get a verdict.
+            {stats.length === 0 ? "No prices reported yet. Add the first one" : "Enter the quoted amount to get a verdict"}
           </p>
         )}
       </div>
@@ -120,20 +119,23 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
 }
 
 function ReportPriceDialog({ usedToday }: { usedToday: number }) {
+  const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<PriceCategory>("TRANSPORT");
-  const left = DAILY_LIMIT - usedToday;
+  const left = Math.max(0, DAILY_LIMIT - usedToday);
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    previewSave(`Thanks! Reported ${String(form.get("itemName"))}`);
-    setOpen(false);
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const saved = await run(() => api("/api/prices", { body: { ...form, category } }), {
+      success: `Thanks, ${String(form.itemName)} is in the index`,
+    });
+    if (saved !== undefined) setOpen(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>
+      <DialogTrigger render={<Button className="h-9 px-3.5" />}>
         <Plus /> Report a price
       </DialogTrigger>
       <DialogContent>
@@ -141,7 +143,7 @@ function ReportPriceDialog({ usedToday }: { usedToday: number }) {
           <DialogHeader>
             <DialogTitle>Report what you paid</DialogTitle>
             <DialogDescription>
-              Helps the next traveller. You have {left} of {DAILY_LIMIT} reports left today.
+              Helps the next traveller. You have {left} of {DAILY_LIMIT} reports left today
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -163,8 +165,8 @@ function ReportPriceDialog({ usedToday }: { usedToday: number }) {
             </div>
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={left <= 0}>
-              Submit report
+            <Button type="submit" disabled={left <= 0 || pending}>
+              {pending ? "Saving…" : "Submit report"}
             </Button>
           </DialogFooter>
         </form>
@@ -190,7 +192,7 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
         <section className="space-y-3 rounded-2xl border bg-card p-4">
           <h2 className="font-medium">Paid for something?</h2>
           <p className="text-sm text-muted-foreground">
-            Prices come from travellers like you. Each person can add {DAILY_LIMIT} reports a day.
+            Prices come from travellers like you. Each person can add {DAILY_LIMIT} reports a day
           </p>
           <ReportPriceDialog usedToday={usedToday} />
         </section>

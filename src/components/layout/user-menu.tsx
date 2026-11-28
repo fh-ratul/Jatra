@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bell, LogOut, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +14,28 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PersonAvatar } from "@/components/shared/person-avatar";
+import { authClient } from "@/lib/auth-client";
 import type { CurrentUser } from "@/lib/view-types";
 
 export function UserMenu({ user }: { user: CurrentUser }) {
+  const router = useRouter();
+
+  async function signOut() {
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error(error.message ?? "Couldn't sign out");
+      return;
+    }
+    router.push("/sign-in");
+    router.refresh();
+  }
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-label="Account menu">
+      <DropdownMenuTrigger
+        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        aria-label="Account menu"
+      >
         <PersonAvatar person={user} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -37,7 +55,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/sign-in" />}>
+        <DropdownMenuItem onClick={signOut}>
           <LogOut /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

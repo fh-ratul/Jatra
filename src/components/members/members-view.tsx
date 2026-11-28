@@ -19,8 +19,9 @@ import { Label } from "@/components/ui/label";
 import { RoleBadge } from "@/components/shared/badges";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { api } from "@/lib/api";
 import { formatShortDate, roleLabel } from "@/lib/format";
-import { previewSave } from "@/lib/preview";
+import { useAction } from "@/lib/use-action";
 import type { InviteView, MemberView, TripRole } from "@/lib/view-types";
 
 const roleOptions = (["OWNER", "EDITOR", "VIEWER"] as const).map((r) => ({ value: r, label: roleLabel[r] }));
@@ -30,12 +31,6 @@ const expiryOptions = [
   { value: "7", label: "Expires in 7 days" },
   { value: "30", label: "Expires in 30 days" },
 ];
-
-// Same alphabet the server will use: no 0/O, 1/I/L.
-const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function previewCode() {
-  return Array.from({ length: 8 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join("");
-}
 
 function ConfirmButton({
   label,
@@ -72,41 +67,61 @@ function ConfirmButton({
 }
 
 export function MembersView({
+  tripId,
   tripName,
   meId,
   myRole,
-  initialMembers,
-  initialInvites,
+  members,
+  invites,
 }: {
+  tripId: string;
   tripName: string;
   meId: string;
   myRole: TripRole;
-  initialMembers: MemberView[];
-  initialInvites: InviteView[];
+  members: MemberView[];
+  invites: InviteView[];
 }) {
   const router = useRouter();
-  const [members, setMembers] = useState(initialMembers);
-  const [invites, setInvites] = useState(initialInvites);
+  const { run, pending } = useAction();
   const [inviteRole, setInviteRole] = useState<"EDITOR" | "VIEWER">("EDITOR");
   const [expiryDays, setExpiryDays] = useState("7");
   const isOwner = myRole === "OWNER";
+  const base = `/api/trips/${tripId}`;
 
   function changeRole(member: MemberView, role: TripRole) {
-    setMembers((all) =>
-      all.map((m) => {
-        if (m.id === member.id) return { ...m, role };
-        // Exactly one owner: promoting someone else hands over ownership.
-        if (role === "OWNER" && m.role === "OWNER") return { ...m, role: "EDITOR" };
-        return m;
-      }),
-    );
-    previewSave(role === "OWNER" ? `${member.name} is now the owner` : `${member.name} is now ${roleLabel[role].toLowerCase()}`);
+    if (role === member.role) return;
+    // One owner per trip: making someone the owner hands it over, and you become an editor.
+    void run(() => api(`${base}/members/${member.id}`, { method: "PATCH", body: { role } }), {
+      success:
+        role === "OWNER"
+          ? `${member.name} is now the owner. You're an editor`
+          : `${member.name} is now ${roleLabel[role].toLowerCase()}`,
+    });
+  }
+
+  function removeMember(member: MemberView) {
+    void run(() => api(`${base}/members/${member.id}`, { method: "DELETE" }), { success: `Removed ${member.name}` });
   }
 
   function createInvite() {
-    const expiresAt = new Date(Date.now() + Number(expiryDays) * 86_400_000).toISOString();
-    setInvites((all) => [{ id: `tmp-${Date.now()}`, code: previewCode(), role: inviteRole, expiresAt }, ...all]);
-    previewSave("Invite code created");
+    void run(() => api(`${base}/invites`, { body: { role: inviteRole, expiresInDays: Number(expiryDays) } }), {
+      success: "Invite code created",
+    });
+  }
+
+  function revokeInvite(invite: InviteView) {
+    void run(() => api(`${base}/invites/${invite.id}`, { method: "DELETE" }), { success: `Revoked ${invite.code}` });
+  }
+
+  async function leaveOrDelete() {
+    const done = await run(() => (isOwner ? api(base, { method: "DELETE" }) : api(`${base}/leave`, { method: "POST" })), {
+      success: isOwner ? `Deleted ${tripName}` : `You left ${tripName}`,
+      refresh: false,
+    });
+    if (done !== undefined) {
+      router.push("/dashboard");
+      router.refresh();
+    }
   }
 
   async function copyLink(code: string) {
@@ -124,7 +139,7 @@ export function MembersView({
           {members.map((m) => {
             const isMe = m.id === meId;
             return (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                 <PersonAvatar person={m} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
@@ -148,10 +163,8 @@ export function MembersView({
                       variant="ghost"
                       size="icon-sm"
                       aria-label={`Remove ${m.name}`}
-                      onClick={() => {
-                        setMembers((all) => all.filter((x) => x.id !== m.id));
-                        previewSave(`Removed ${m.name}`);
-                      }}
+                      disabled={pending}
+                      onClick={() => removeMember(m)}
                     >
                       <UserMinus />
                     </Button>
@@ -164,7 +177,7 @@ export function MembersView({
           })}
         </ul>
         <div className="border-t bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
-          Owner manages members and can delete the trip · Editors plan stops and add expenses · Viewers follow along.
+          Owner manages members and can delete the trip · Editors plan stops and add expenses · Viewers follow along
         </div>
       </section>
 
@@ -187,7 +200,7 @@ export function MembersView({
                   <SimpleSelect id="invite-expiry" value={expiryDays} onChange={setExpiryDays} options={expiryOptions} />
                 </div>
               </div>
-              <Button className="w-full" variant="outline" onClick={createInvite}>
+              <Button className="w-full" variant="outline" disabled={pending} onClick={createInvite}>
                 <Link2 /> Create invite code
               </Button>
             </div>
@@ -208,10 +221,8 @@ export function MembersView({
                       variant="ghost"
                       size="icon-sm"
                       aria-label={`Revoke ${inv.code}`}
-                      onClick={() => {
-                        setInvites((all) => all.filter((x) => x.id !== inv.id));
-                        previewSave("Invite revoked");
-                      }}
+                      disabled={pending}
+                      onClick={() => revokeInvite(inv)}
                     >
                       <Trash2 />
                     </Button>
@@ -222,7 +233,7 @@ export function MembersView({
           </section>
         ) : null}
 
-        <section className="rounded-xl border border-destructive/25 bg-card px-4 py-4">
+        <section className="rounded-2xl border border-destructive/25 bg-card px-5 py-5">
           <h2 className="font-medium">{isOwner ? "Delete trip" : "Leave trip"}</h2>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
             {isOwner
@@ -236,10 +247,7 @@ export function MembersView({
               title={`Delete ${tripName}?`}
               description="This can't be undone. Everyone loses access to the itinerary, proposals and expenses."
               confirmLabel="Delete trip"
-              onConfirm={() => {
-                previewSave(`Deleted ${tripName}`);
-                router.push("/dashboard");
-              }}
+              onConfirm={leaveOrDelete}
             />
           ) : (
             <ConfirmButton
@@ -248,10 +256,7 @@ export function MembersView({
               title={`Leave ${tripName}?`}
               description="You'll need a new invite code to rejoin."
               confirmLabel="Leave"
-              onConfirm={() => {
-                previewSave(`You left ${tripName}`);
-                router.push("/dashboard");
-              }}
+              onConfirm={leaveOrDelete}
             />
           )}
         </section>
