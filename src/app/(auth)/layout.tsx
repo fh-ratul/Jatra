@@ -10,7 +10,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex flex-1 items-center justify-center py-12">
           <div className="animate-enter w-full max-w-sm">{children}</div>
         </div>
-        <p className="text-xs text-muted-foreground">Jatra · যাত্রা means journey</p>
       </div>
 
       <aside className="relative isolate hidden overflow-hidden lg:m-3 lg:flex lg:flex-col lg:justify-end lg:rounded-3xl">
