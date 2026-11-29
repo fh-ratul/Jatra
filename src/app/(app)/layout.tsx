@@ -5,14 +5,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NavLinks, StaticNavLinks } from "@/components/layout/nav-links";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { UserMenu } from "@/components/layout/user-menu";
-import { requirePageUser } from "@/server/session";
-import { listNotifications } from "@/server/services/notifications";
+import { getMe } from "@/lib/server-api";
 
 /** Everything in the header that depends on who is signed in. Streams in behind a skeleton. */
 async function HeaderSession() {
   await connection();
-  const user = await requirePageUser();
-  const notifications = await listNotifications(user.id, { limit: 6 });
+  const { user, notifications } = await getMe();
   return (
     <>
       <div className="min-w-0 flex-1">

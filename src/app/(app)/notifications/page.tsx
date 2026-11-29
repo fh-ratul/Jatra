@@ -4,15 +4,14 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { NotificationList } from "@/components/notifications/notification-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { requirePageUser } from "@/server/session";
-import { listNotifications } from "@/server/services/notifications";
+import { serverApi } from "@/lib/server-api";
+import type { NotificationView } from "@/lib/view-types";
 
 export const metadata: Metadata = { title: "Notifications" };
 
 async function Notifications() {
   await connection();
-  const user = await requirePageUser();
-  const { items } = await listNotifications(user.id, { limit: 100 });
+  const { items } = await serverApi<{ items: NotificationView[] }>("/api/notifications?limit=100");
   return <NotificationList initial={items} now={new Date().toISOString()} />;
 }
 

@@ -4,16 +4,18 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { PriceIndex } from "@/components/prices/price-index";
 import { Skeleton } from "@/components/ui/skeleton";
-import { requirePageUser } from "@/server/session";
-import { getPriceIndex, reportsInLastDay } from "@/server/services/prices";
+import { getPriceIndex } from "@/lib/price-index";
+import { serverApi } from "@/lib/server-api";
 
 export const metadata: Metadata = { title: "Fair prices" };
 
 async function Prices() {
   await connection();
-  const user = await requirePageUser();
-  // The index itself is cached ('use cache' + cacheTag) and refreshed when someone reports a price.
-  const [stats, usedToday] = await Promise.all([getPriceIndex(), reportsInLastDay(user.id)]);
+  // The index is cached ('use cache' + cacheTag) and refreshed when the API reports a new price.
+  const [stats, { usedToday }] = await Promise.all([
+    getPriceIndex(),
+    serverApi<{ usedToday: number }>("/api/prices/usage"),
+  ]);
   return <PriceIndex stats={stats} usedToday={usedToday} />;
 }
 

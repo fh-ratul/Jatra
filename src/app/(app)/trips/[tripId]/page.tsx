@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense, ViewTransition } from "react";
+import { cache, Suspense, ViewTransition } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PeopleStack } from "@/components/shared/person-avatar";
@@ -14,23 +13,17 @@ import { TripCover } from "@/components/trips/trip-cover";
 import { TripTabs } from "@/components/trips/trip-tabs";
 import { formatDateRange, roleLabel, tripDayCount } from "@/lib/format";
 import { atLeast } from "@/lib/roles";
-import { requireTripRole } from "@/server/authz";
-import { db } from "@/server/db";
-import { HttpError } from "@/server/http";
-import { getCurrentUser, requirePageUser } from "@/server/session";
-import { getTripDetail } from "@/server/services/trips";
+import { getMe, serverApi } from "@/lib/server-api";
 import { parseTripTab } from "@/lib/trip-tabs";
+import type { TripDetail } from "@/lib/view-types";
 
-// Only members see the trip name in the tab title; everyone else gets a generic one.
+/** One API call per request, shared by the tab title and the page (404 for non-members). */
+const getTrip = cache((tripId: string) => serverApi<TripDetail>(`/api/trips/${encodeURIComponent(tripId)}`));
+
+// Only members see the trip name in the tab title (the API 404s everyone else).
 export async function generateMetadata({ params }: PageProps<"/trips/[tripId]">): Promise<Metadata> {
   const { tripId } = await params;
-  const user = await getCurrentUser();
-  if (!user) return { title: "Trip" };
-  const membership = await db.tripMember.findUnique({
-    where: { tripId_userId: { tripId, userId: user.id } },
-    select: { trip: { select: { name: true } } },
-  });
-  return { title: membership?.trip.name ?? "Trip" };
+  return { title: (await getTrip(tripId)).name };
 }
 
 function TripSkeleton() {
@@ -71,14 +64,8 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
   const { tripId } = await params;
   const { tab } = await searchParams;
   await connection();
-  const me = await requirePageUser();
-  try {
-    await requireTripRole(me.id, tripId, "VIEWER");
-  } catch (error) {
-    if (error instanceof HttpError) notFound(); // missing trip or not a member: same answer
-    throw error;
-  }
-  const trip = await getTripDetail(tripId, me.id);
+  // In parallel: the API answers 404 for a missing trip or a non-member, which shows not-found.
+  const [{ user: me }, trip] = await Promise.all([getMe(), getTrip(tripId)]);
   const now = new Date().toISOString();
   const initialTab = parseTripTab(tab);
   const dayCount = tripDayCount(trip.startDate, trip.endDate);

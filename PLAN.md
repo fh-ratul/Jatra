@@ -1,5 +1,7 @@
 # Jatra — Build Plan
 
+> **Update (2026-11-29):** the app is now split in two: this Next.js web app (`frontend/`) and an Express REST API (`backend/`, separate repo and deployment) with **JWT auth instead of Better Auth**. The data model, business rules and API paths below still apply (served by Express under the same `/api/*` paths; auth endpoints are now `/api/auth/sign-up`, `/sign-in`, `/sign-out` and `/api/me`). See `../backend/README.md`.
+
 Group travel planner. One Next.js app (UI + REST API), Prisma on hosted Neon Postgres, Better Auth.
 
 ## 1. Stack (installed versions)

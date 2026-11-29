@@ -18,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimpleSelect } from "@/components/shared/simple-select";
 import { ToneBadge } from "@/components/shared/badges";
-import { DAILY_REPORT_LIMIT as DAILY_LIMIT, LOW_CONFIDENCE_COUNT as LOW_CONFIDENCE, judgeQuote } from "@/server/domain/price-stats";
+import { DAILY_REPORT_LIMIT as DAILY_LIMIT, LOW_CONFIDENCE_COUNT as LOW_CONFIDENCE, judgeQuote } from "@/lib/domain/price-stats";
 import { api } from "@/lib/api";
 import { categoryLabel, formatBDT } from "@/lib/format";
 import { useAction } from "@/lib/use-action";

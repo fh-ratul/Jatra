@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
+import { api, ApiError } from "@/lib/api";
 
 const demoAccounts = [
   { email: "admin@jatra.test", label: "Admin" },
@@ -34,15 +34,19 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     setError(null);
     setPending(true);
     const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-    const { error: authError } = isSignUp
-      ? await authClient.signUp.email({ name, email, password })
-      : await authClient.signIn.email({ email, password });
-    if (authError) {
+    try {
+      // The API sets the httpOnly token cookie on this (proxied, same-origin) response.
+      await api(isSignUp ? "/api/auth/sign-up" : "/api/auth/sign-in", {
+        body: isSignUp ? { name, email, password } : { email, password },
+      });
+    } catch (authError) {
       setPending(false);
       setError(
-        authError.status === 401 || authError.code === "INVALID_EMAIL_OR_PASSWORD"
+        authError instanceof ApiError && authError.status === 401
           ? "That email and password don't match"
-          : (authError.message ?? "Something went wrong, please try again"),
+          : authError instanceof ApiError
+            ? authError.message
+            : "Something went wrong, please try again",
       );
       return;
     }

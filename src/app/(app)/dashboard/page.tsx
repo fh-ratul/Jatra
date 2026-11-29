@@ -8,8 +8,8 @@ import { CreateTripDialog } from "@/components/trips/create-trip-dialog";
 import { JoinTripDialog } from "@/components/trips/join-trip-dialog";
 import { TripCard, UpNextCard } from "@/components/trips/trip-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { requirePageUser } from "@/server/session";
-import { listTripsForUser } from "@/server/services/trips";
+import { serverApi } from "@/lib/server-api";
+import type { TripSummary } from "@/lib/view-types";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -26,10 +26,9 @@ function whenLabel(trip: { startDate: string; endDate: string }, today: string) 
 
 async function Trips() {
   await connection();
-  const user = await requirePageUser();
   const today = new Date().toISOString().slice(0, 10);
   // Upcoming and ongoing trips first (nearest first), then past trips.
-  const all = await listTripsForUser(user.id);
+  const all = await serverApi<TripSummary[]>("/api/trips");
   const trips = [...all.filter((t) => t.endDate >= today), ...all.filter((t) => t.endDate < today).reverse()];
 
   if (trips.length === 0) {

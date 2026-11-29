@@ -9,9 +9,9 @@ import { JoinButton } from "@/components/trips/join-button";
 import { TripCover } from "@/components/trips/trip-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { requirePageUser } from "@/server/session";
-import { lookupInvite } from "@/server/services/members";
+import { serverApi } from "@/lib/server-api";
 import { formatDateRange, roleLabel } from "@/lib/format";
+import type { InviteLookup } from "@/lib/view-types";
 
 export const metadata: Metadata = { title: "Join a trip" };
 
@@ -23,9 +23,8 @@ const roleCan = {
 
 async function Invite({ params }: PageProps<"/join/[code]">) {
   await connection();
-  const user = await requirePageUser();
   const { code } = await params;
-  const invite = await lookupInvite(decodeURIComponent(code), user.id);
+  const invite = await serverApi<InviteLookup>(`/api/invites/${encodeURIComponent(decodeURIComponent(code))}`);
 
   if (invite.status !== "valid") {
     return (

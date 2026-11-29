@@ -130,3 +130,15 @@ export type DisruptionView = {
   affectedItems: number;
   affectedTrips: number;
 };
+
+/** GET /api/invites/:code */
+export type InviteLookup =
+  | { status: "valid"; trip: TripSummary; role: TripRole; invitedBy: string; alreadyMember: boolean }
+  | { status: "expired" }
+  | { status: "invalid" };
+
+/** GET /api/me: the signed-in user plus the header's notification summary. */
+export type MeView = {
+  user: CurrentUser;
+  notifications: { items: NotificationView[]; unreadCount: number };
+};

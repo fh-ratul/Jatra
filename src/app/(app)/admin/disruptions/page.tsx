@@ -8,16 +8,15 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requirePageAdmin } from "@/server/session";
-import { listDisruptions } from "@/server/services/replan";
+import { requirePageAdmin, serverApi } from "@/lib/server-api";
 import { formatDateRange, formatShortDate } from "@/lib/format";
+import type { DisruptionView } from "@/lib/view-types";
 
 export const metadata: Metadata = { title: "Disruptions" };
 
 async function Disruptions() {
   await connection();
-  await requirePageAdmin();
-  const disruptions = await listDisruptions();
+  const [, disruptions] = await Promise.all([requirePageAdmin(), serverApi<DisruptionView[]>("/api/disruptions")]);
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
       <DisruptionForm />

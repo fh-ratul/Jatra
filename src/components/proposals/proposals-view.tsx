@@ -4,7 +4,7 @@ import { ArrowRight, Check, CloudRain, Construction, Megaphone, Truck, Vote, X }
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DisruptionBadge, ProposalStatusBadge } from "@/components/shared/badges";
-import { majorityThreshold as majority } from "@/server/domain/voting";
+import { majorityThreshold as majority } from "@/lib/domain/voting";
 import { api } from "@/lib/api";
 import { formatLongDate, formatRelative, formatShortDate, formatTime, tripDayDate } from "@/lib/format";
 import { useAction } from "@/lib/use-action";

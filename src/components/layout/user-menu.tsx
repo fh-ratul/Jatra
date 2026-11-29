@@ -14,16 +14,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PersonAvatar } from "@/components/shared/person-avatar";
-import { authClient } from "@/lib/auth-client";
+import { api, errorMessage } from "@/lib/api";
 import type { CurrentUser } from "@/lib/view-types";
 
 export function UserMenu({ user }: { user: CurrentUser }) {
   const router = useRouter();
 
   async function signOut() {
-    const { error } = await authClient.signOut();
-    if (error) {
-      toast.error(error.message ?? "Couldn't sign out");
+    try {
+      await api("/api/auth/sign-out", { method: "POST" });
+    } catch (error) {
+      toast.error(errorMessage(error));
       return;
     }
     router.push("/sign-in");
