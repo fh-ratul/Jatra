@@ -1,31 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/utils";
 import { STEPS, stepAt, type Story } from "./story";
+import { useReducedMotion } from "./use-reduced-motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 // The 3D layer is progressive enhancement: never server-rendered, loaded after the page is usable.
 const RouteStoryScene = dynamic(() => import("./route-story-scene"), { ssr: false });
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeReducedMotion(onChange: () => void) {
-  const media = window.matchMedia(reducedMotionQuery);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => false,
-  );
-}
 
 function StepDot({ i, active }: { i: number; active: boolean }) {
   const last = i === STEPS.length - 1;

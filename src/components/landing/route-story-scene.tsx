@@ -1,40 +1,10 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mix, usePalette, type Palette } from "./palette";
 import { BEATS, beat, type Story } from "./story";
-
-/* ─── Palette from the design tokens (follows light/dark theme) ─── */
-
-type Palette = { background: string; foreground: string; raised: string; accent: string; marigold: string; card: string };
-
-function readPalette(): Palette {
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const dark = document.documentElement.classList.contains("dark");
-  return {
-    background: v("--background", "#f7f4ee"),
-    foreground: v("--foreground", "#1f1b16"),
-    raised: v("--raised", "#efe9df"),
-    card: v("--card", "#fffdf9"),
-    accent: v("--accent", "#2f6b4f"),
-    // Marigold is the "affected" colour (same as the step dots on the landing page).
-    marigold: dark ? "#f0c873" : "#e0b155",
-  };
-}
-
-function usePalette(): Palette {
-  const [palette, setPalette] = useState<Palette>(readPalette);
-  useEffect(() => {
-    const observer = new MutationObserver(() => setPalette(readPalette()));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
-    return () => observer.disconnect();
-  }, []);
-  return palette;
-}
-
-const mix = (a: string, b: string, t: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`;
 
 /* ─── Geometry: gentle hills, a route across them, a detour around the rain ─── */
 

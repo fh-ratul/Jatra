@@ -5,6 +5,7 @@ import { Logo } from "@/components/shared/logo";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { ToneBadge } from "@/components/shared/badges";
 import { RailDot } from "@/components/itinerary/rail";
+import { HeroVisual } from "@/components/landing/hero-visual";
 import { RouteStory } from "@/components/landing/route-story";
 import { buttonVariants } from "@/components/ui/button";
 import { photos } from "@/lib/covers";
@@ -203,21 +204,8 @@ const destinations = [
 export default function LandingPage() {
   return (
     <div className="flex flex-1 flex-col">
-      {/* Scene hero: the headline sits on the calm sky of the photo */}
-      <section className="relative isolate min-h-[720px] overflow-hidden pb-64 sm:pb-72">
-        <Image
-          src={photos.sajekMist.src}
-          alt={photos.sajekMist.alt}
-          fill
-          priority
-          placeholder="blur"
-          sizes="100vw"
-          className="-z-10 object-cover object-[center_65%]"
-        />
-        {/* Tone shifts within the paper neutral: lift the sky behind the text, fade into the page below */}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-background/85 via-background/70 to-background/30 sm:bg-gradient-to-r sm:from-background/90 sm:via-background/55 sm:to-background/0" />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-background to-background/0" />
-
+      {/* Hero: headline beside a floating 3D island of the trip (route, rain-flagged stop, moved stop) */}
+      <section className="relative isolate overflow-hidden">
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
           <Logo />
           <nav className="flex items-center gap-2">
@@ -230,11 +218,11 @@ export default function LandingPage() {
           </nav>
         </header>
 
-        <div className="mx-auto max-w-6xl px-6 pt-20 sm:pt-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-2 px-6 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-6 lg:pt-6">
           <div className="max-w-2xl space-y-6">
             <p className="animate-enter text-sm font-medium text-accent">For friends travelling across Bangladesh</p>
-            <h1 className="animate-enter font-display text-[44px] leading-[1.04] tracking-[-0.02em] sm:text-[68px]" style={{ "--i": 1 } as React.CSSProperties}>
-              Plan the trip together. Re-plan it when the road closes
+            <h1 className="animate-enter font-display text-[44px] leading-[1.04] tracking-[-0.02em] sm:text-[64px]" style={{ "--i": 1 } as React.CSSProperties}>
+              Plan the trip together. Re‑plan it when the road closes
             </h1>
             <p className="animate-enter max-w-[34rem] text-lg leading-8 text-foreground/75" style={{ "--i": 2 } as React.CSSProperties}>
               One shared itinerary, votes and money for the whole group. When rain or a hartal hits your route, Jatra
@@ -249,10 +237,11 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
+          <HeroVisual className="-mx-6 h-[380px] sm:h-[480px] lg:mr-[-4.5rem] lg:ml-0 lg:h-[620px]" />
         </div>
       </section>
 
-      <div className="relative z-10 mx-auto -mt-56 w-full max-w-5xl px-6 sm:-mt-64">
+      <div className="relative z-10 mx-auto -mt-6 w-full max-w-5xl px-6 lg:-mt-16">
         <ProductWindow />
       </div>
 
