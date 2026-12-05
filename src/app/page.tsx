@@ -5,6 +5,7 @@ import { Logo } from "@/components/shared/logo";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { ToneBadge } from "@/components/shared/badges";
 import { RailDot } from "@/components/itinerary/rail";
+import { RouteStory } from "@/components/landing/route-story";
 import { buttonVariants } from "@/components/ui/button";
 import { photos } from "@/lib/covers";
 import { formatBDT } from "@/lib/format";
@@ -192,12 +193,6 @@ function QuoteSnippet() {
   );
 }
 
-const steps = [
-  { title: "A disruption is posted", body: "Rain, a road closure or a hartal, with a place and dates" },
-  { title: "Your plan is checked", body: "Stops in that place on those days are flagged, and Jatra finds the next free slot" },
-  { title: "The group decides", body: "Owner and editors vote. A majority moves the stop, and everyone is told" },
-];
-
 const destinations = [
   { photo: photos.sylhetTea, name: "Sylhet tea gardens", note: "Srimangal, Malnichhara" },
   { photo: photos.coxsBoat, name: "Cox's Bazar", note: "Marine Drive, Himchari" },
@@ -262,26 +257,10 @@ export default function LandingPage() {
       </div>
 
       <main className="flex-1">
-        {/* How re-planning works, on the route line */}
-        <section className="reveal mx-auto max-w-6xl px-6 pt-32 pb-24">
-          <h2 className="font-display text-4xl leading-tight sm:text-5xl">How re-planning works</h2>
-          <ol className="relative mt-12 grid gap-10 sm:grid-cols-3 sm:gap-8">
-            <span aria-hidden="true" className="absolute top-[7px] right-0 left-0 hidden border-t-2 border-dotted border-foreground/15 sm:block" />
-            {steps.map((step, i) => (
-              <li key={step.title} className="relative space-y-3">
-                <span
-                  className={cn(
-                    "relative block size-4 rounded-full border-2 bg-background",
-                    i === steps.length - 1 ? "border-[#e0b155] bg-[#e0b155]" : "border-foreground/70",
-                  )}
-                />
-                <p className="pt-2 text-sm text-muted-foreground tabular-nums">Step {i + 1}</p>
-                <p className="text-lg font-medium">{step.title}</p>
-                <p className="max-w-xs text-[15px] leading-6 text-muted-foreground">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {/* How re-planning works: pinned 3D route scene driven by scroll */}
+        <div className="pt-24">
+          <RouteStory />
+        </div>
 
         {/* Money */}
         <section className="reveal mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
