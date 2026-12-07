@@ -333,6 +333,17 @@
   animation: nav-drop 700ms var(--ease-out-soft) both;
 }
 
+/* Infinite row: the track holds the list twice, so moving it by half loops seamlessly. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
 /* ─── View transitions (React <ViewTransition>, see next/dist/docs view-transitions guide) ── */
 
 ::view-transition {

@@ -102,3 +102,24 @@ export const journey = {
     { icon: "settle", when: "Back home", title: "Settle up", body: "Everyone's costs are in. Square it in the fewest payments." },
   ],
 } as const;
+
+export const destinations = {
+  eyebrow: "Where groups go",
+  title: { lead: "Made for weekends like", highlight: "these" },
+  description: "Hill tracts, tea country and the longest beach. Plan any of them together.",
+  pause: "Pause the photos",
+  play: "Play the photos",
+  /** `photo` is a key of `photos` in src/lib/covers.ts. Two rows, sliding in opposite directions. */
+  rows: [
+    [
+      { photo: "sylhetTea", name: "Sylhet tea gardens", note: "Malnichhara, Lakkatura" },
+      { photo: "coxsBoat", name: "Cox's Bazar", note: "Marine Drive, Himchari" },
+      { photo: "sajekSunset", name: "Sajek Valley", note: "Rangamati hill tracts" },
+    ],
+    [
+      { photo: "jaintapur", name: "Jaintapur", note: "Lalakhal, Shapla Bil" },
+      { photo: "srimangal", name: "Srimangal", note: "Forest railway and tea estates" },
+      { photo: "sajekMist", name: "Sajek at dawn", note: "Clouds over the hills" },
+    ],
+  ],
+} as const;
