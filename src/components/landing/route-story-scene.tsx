@@ -225,7 +225,9 @@ function CameraRig({ smoothRef }: { smoothRef: React.RefObject<number> }) {
     look.lerpVectors(a.set(...from.look), b.set(...to.look), t);
     camera.position.lerpVectors(a.set(...from.pos), b.set(...to.pos), t);
     // Narrow (portrait) canvases see less sideways: back the camera off along its view line.
-    const pullBack = Math.min(1.9, Math.max(1, 1.3 / (size.width / size.height)));
+    // Phone-width canvases (the still under the steps) also need the whole route in frame.
+    const aspect = size.width / size.height;
+    const pullBack = size.width < 640 ? Math.min(2.6, 2.15 / aspect) : Math.min(1.9, Math.max(1, 1.3 / aspect));
     camera.position.sub(look).multiplyScalar(pullBack).add(look);
     camera.lookAt(look);
   });
