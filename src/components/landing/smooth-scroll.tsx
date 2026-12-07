@@ -18,7 +18,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     void document.fonts.ready.then(() => ScrollTrigger.refresh());
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.1 });
+    // `anchors`: in-page links (navbar, footer) glide instead of jumping.
+    const lenis = new Lenis({ lerp: 0.1, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);

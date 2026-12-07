@@ -1,6 +1,13 @@
 /** All landing page copy (DESIGN.md Part 5: no text inside section components). */
 
 export const nav = {
+  /** Section links, shown from the `lg` breakpoint. */
+  links: [
+    { label: "Re-planning", href: "#replan" },
+    { label: "Features", href: "#features" },
+    { label: "How it goes", href: "#journey" },
+    { label: "Questions", href: "#faq" },
+  ],
   signIn: { label: "Sign in", href: "/sign-in" },
   cta: { label: "Start a trip", href: "/sign-up" },
 } as const;

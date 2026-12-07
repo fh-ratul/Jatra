@@ -21,9 +21,16 @@ export function Footer() {
             <ul className="flex flex-col gap-3">
               {column.links.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className={linkClass}>
-                    {link.label}
-                  </Link>
+                  {/* In-page links stay plain anchors so Lenis can glide to them. */}
+                  {link.href.startsWith("#") ? (
+                    <a href={link.href} className={linkClass}>
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link href={link.href} className={linkClass}>
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
