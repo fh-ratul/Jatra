@@ -24,7 +24,7 @@ npm run lint        # eslint
 - Client Components mutate via `api()` from `src/lib/api.ts` (`fetch('/api/…')`, unwraps `{ data }`, throws `ApiError`), then `router.refresh()` and a `sonner` toast (`useAction` in `src/lib/use-action.ts`).
 - Auth is JWT (issued by the API). `src/proxy.ts` only checks the cookie exists and isn't expired (`src/lib/token.ts`); the API verifies the signature and roles on every request.
 - The fair-price index is cached here with `'use cache'` + `cacheTag("prices")` (`src/lib/price-index.ts`). The API calls `POST /api/revalidate` (this app's only route handler, matched before the rewrite) with `REVALIDATE_SECRET` after a new report.
-- Response types the API returns live in `src/lib/view-types.ts` (keep in sync with `../backend/src/view-types.ts`). Pure helpers used for client-side previews (`src/lib/domain/`: equal split, quote verdict, majority) are copies of the API's tested domain functions; the API stays the source of truth.
+- Response types the API returns live in `src/lib/view-types.ts` (keep in sync with `../backend/src/contracts/view-types.ts`). Pure helpers used for client-side previews (`src/lib/domain/`: equal split, quote verdict, majority) are copies of the API's tested domain functions; the API stays the source of truth.
 
 ## UI conventions
 - Use shadcn/ui components from `src/components/ui` (generated; add with `npx shadcn@latest add <name>`, don't hand-edit). Feature components go in `src/components/<feature>/`.
