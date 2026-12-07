@@ -118,8 +118,10 @@ export function RouteStory() {
                     data-step
                     aria-current={active ? "step" : undefined}
                     className={cn(
-                      "grid grid-cols-[16px_1fr] gap-x-4 transition-opacity duration-500 ease-out-soft md:motion-safe:py-3 lg:motion-safe:py-4",
-                      pinned && !active && "md:motion-safe:opacity-35 md:max-lg:motion-safe:hidden",
+                      // The current step gets a soft panel rather than dimming the others, so every step keeps 4.5:1 contrast.
+                      "grid grid-cols-[16px_1fr] gap-x-4 rounded-2xl transition-colors duration-500 ease-out-soft md:motion-safe:-mx-4 md:motion-safe:px-4 md:motion-safe:py-3 lg:motion-safe:py-4",
+                      active && "md:motion-safe:bg-white/6",
+                      pinned && !active && "md:max-lg:motion-safe:hidden",
                     )}
                   >
                     <span className="pt-1">

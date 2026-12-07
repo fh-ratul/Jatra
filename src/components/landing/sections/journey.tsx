@@ -51,7 +51,8 @@ export function Journey() {
         lits.forEach((lit, i) => {
           const at = i / last;
           tl.fromTo(lit, { opacity: 0 }, { opacity: 1, ease: "power1.out", duration: 0.06 }, Math.max(0, at - 0.03));
-          tl.fromTo(labels[i], { opacity: 0.35, y: 8 }, { opacity: 1, y: 0, ease: "power2.out", duration: 0.12 }, Math.max(0, at - 0.06));
+          // Labels only nudge up: dimming them would drop the text below 4.5:1 contrast.
+          tl.fromTo(labels[i], { y: 8 }, { y: 0, ease: "power2.out", duration: 0.12 }, Math.max(0, at - 0.06));
         });
       });
 
@@ -59,10 +60,9 @@ export function Journey() {
         gsap.utils.toArray<HTMLElement>("[data-seg]").forEach((seg) => {
           gsap.fromTo(seg, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: seg, start: "top 60%", end: "bottom 60%", scrub: true } });
         });
-        lits.forEach((lit, i) => {
+        lits.forEach((lit) => {
           const scrollTrigger = { trigger: lit, start: "center 60%", toggleActions: "play none none reverse" };
           gsap.fromTo(lit, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out", scrollTrigger });
-          gsap.fromTo(labels[i], { opacity: 0.35 }, { opacity: 1, duration: 0.4, ease: "power1.out", scrollTrigger });
         });
       });
 
