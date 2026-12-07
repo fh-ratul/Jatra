@@ -247,7 +247,7 @@
 
 /* ─── Landing page (DESIGN.md) ─────────────────────────────────────────────── */
 
-/* Root of the landing page and /playground: dark base, landing fonts. */
+/* Root of the landing page: dark base, landing fonts. */
 @utility landing {
   background-color: var(--color-night);
   color: var(--color-night-fg);
