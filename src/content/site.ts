@@ -123,3 +123,67 @@ export const destinations = {
     ],
   ],
 } as const;
+
+export const faq = {
+  eyebrow: "Questions",
+  title: { lead: "The rules, in", highlight: "plain words" },
+  description: "How the app decides things, so nobody in the group has to guess.",
+  items: [
+    {
+      q: "Who gets a say when the plan changes?",
+      a: "The owner and every editor get one vote each, and can change it while the vote is open. Viewers see the tally. When more than half approve, the stop moves to the suggested time. When more than half reject, it stays where it was and an editor can fix it by hand. The owner can also decide early.",
+    },
+    {
+      q: "Where do the rain and road warnings come from?",
+      a: "An admin posts a disruption with a place, dates and a type: weather, transport, a closure or a strike. Jatra flags every stop in that place on those days and suggests the next free hourly slot between 08:00 and 20:00, outside the disrupted days. If nothing is free before the trip ends, the owner can turn the change down or the stop can be cancelled.",
+    },
+    {
+      q: "How do invite codes work?",
+      a: "The owner makes an 8-character code without look-alike characters and chooses whether it adds people as editors or viewers. Codes expire after 7 days by default, and the owner can revoke one at any time. Using a code for a trip you're already in just takes you to it.",
+    },
+    {
+      q: "Who can see our trip?",
+      a: "Only its members. Anyone else who opens the link gets a “not found” page, so a private trip doesn't even show that it exists.",
+    },
+    {
+      q: "How does Jatra split the bill?",
+      a: "Amounts are whole taka. An equal split shares the cost evenly and hands out any leftover taka one at a time, so the shares always add up to the total. A custom split has to add up exactly. Settle up then suggests who pays whom: a group of four squares up in three payments or fewer. The payer, the person paid or the owner can mark a payment as settled.",
+    },
+    {
+      q: "How is a fair price decided?",
+      a: "From what other travellers reported paying for the same thing in the same place. Jatra takes the price that three out of four reports come in at or under, and flags a quote as overpriced when it's more than 20% above that. Under three reports the result is marked low confidence, and each person can report up to 20 prices in any 24 hours, so nobody can flood the numbers.",
+    },
+  ],
+} as const;
+
+export const finalCta = {
+  title: "Where is the group going next?",
+  action: { label: "Start a trip", href: "/sign-up" },
+} as const;
+
+export const footer = {
+  tagline: "A group travel planner for friends travelling across Bangladesh.",
+  columns: [
+    {
+      title: "On this page",
+      links: [
+        { label: "How re-planning works", href: "#replan" },
+        { label: "What's inside", href: "#features" },
+        { label: "How a trip goes", href: "#journey" },
+        { label: "Questions", href: "#faq" },
+      ],
+    },
+    {
+      title: "Get started",
+      links: [
+        { label: "Start a trip", href: "/sign-up" },
+        { label: "Sign in", href: "/sign-in" },
+        { label: "Check a price", href: "/prices" },
+      ],
+    },
+  ],
+  copyright: "© 2026 Jatra",
+  credit: { label: "Photos from Unsplash", href: "https://unsplash.com" },
+  /** The large faded name at the very bottom. */
+  wordmark: "Jatra",
+} as const;
