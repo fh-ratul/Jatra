@@ -8,12 +8,6 @@ export type Story = {
   invalidate: (() => void) | null;
 };
 
-export const STEPS = [
-  { title: "A disruption is posted", body: "Rain, a road closure or a hartal, with a place and dates" },
-  { title: "Your plan is checked", body: "Stops in that place on those days are flagged, and Jatra finds the next free slot" },
-  { title: "The group decides", body: "Owner and editors vote. A majority moves the stop, and everyone is told" },
-] as const;
-
 /** Where each beat sits on the 0–1 scroll progress of the pinned section. */
 export const BEATS = {
   rain: [0.08, 0.3],

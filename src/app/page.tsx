@@ -7,8 +7,8 @@ import { Hero } from "@/components/landing/sections/hero";
 import { Introducing } from "@/components/landing/sections/introducing";
 import { Navbar } from "@/components/landing/sections/navbar";
 import { ProblemStack } from "@/components/landing/sections/problem-stack";
+import { RouteStory } from "@/components/landing/sections/route-story";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
-import { RouteStory } from "@/components/landing/route-story";
 import { photos } from "@/lib/covers";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -119,11 +119,9 @@ export default function LandingPage() {
 
           <Introducing />
 
-          {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
-        {/* How re-planning works: pinned 3D route scene driven by scroll */}
-        <div className="pt-8">
           <RouteStory />
-        </div>
+
+          {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
 
         {/* Money */}
         <section className="reveal mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">

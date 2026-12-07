@@ -238,6 +238,10 @@ function CameraRig({ smoothRef }: { smoothRef: React.RefObject<number> }) {
  */
 function Driver({ storyRef, smoothRef, detourDrawnRef }: { storyRef: React.RefObject<Story>; smoothRef: React.RefObject<number>; detourDrawnRef: React.RefObject<number> }) {
   const invalidate = useThree((s) => s.invalidate);
+  // Start where the story already is (a still at progress 1, or a reload mid-section) instead of gliding there.
+  useLayoutEffect(() => {
+    smoothRef.current = storyRef.current.progress;
+  }, [storyRef, smoothRef]);
   useEffect(() => {
     const story = storyRef.current;
     story.invalidate = invalidate;
