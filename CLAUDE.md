@@ -34,6 +34,8 @@ npm run lint        # eslint
 
 ## Design system
 Follow DESIGN.md for all UI work on the landing page (`/`). Its dark-first look (gradients, glows) applies there only; the rules below stay in force for every app page.
+- Landing tokens are fixed colours in `globals.css` (`night`, `night-raised`, `night-fg`, `night-muted`, `tea`, `marigold`, `paper`, `paper-fg`, `paper-muted`), never the shadcn tokens. The root element gets `landing` plus `landingFonts` (`src/components/landing/fonts.ts`: Space Grotesk `font-landing-display`, Plus Jakarta Sans) and sits inside `<SmoothScroll>` (Lenis).
+- Primitives in `src/components/landing/ui/`: `ButtonLink`, `GlassCard`, `GradientText`, `SectionHeading`, `GlowBlob`. Inside `cn()`, write custom font sizes as `text-[length:var(--text-hero)]` and put `leading-*` after them, or tailwind-merge drops one of them.
 
 - Tokens live in `src/app/globals.css`. Warm paper neutrals; `primary`/`ink` = near-black for primary actions; `accent` = tea green for links, selection, progress and positive numbers; `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows.
 - Type: Instrument Sans for UI (weights 400/500), `font-display` (Instrument Serif) only for page titles and hero headlines, Geist Mono for codes. Sentence case, no trailing periods on short labels.
