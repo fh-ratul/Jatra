@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, TriangleAlert } from "lucide-react";
-import { PersonAvatar } from "@/components/shared/person-avatar";
+import { ArrowRight, MapPin } from "lucide-react";
 import { landingFonts } from "@/components/landing/fonts";
+import { Features } from "@/components/landing/sections/features";
 import { Hero } from "@/components/landing/sections/hero";
 import { Introducing } from "@/components/landing/sections/introducing";
 import { Navbar } from "@/components/landing/sections/navbar";
@@ -10,95 +10,7 @@ import { ProblemStack } from "@/components/landing/sections/problem-stack";
 import { RouteStory } from "@/components/landing/sections/route-story";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { photos } from "@/lib/covers";
-import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-const rahim = { id: "u_rahim", name: "Rahim Uddin", email: "" };
-const karim = { id: "u_karim", name: "Karim Hossain", email: "" };
-const nadia = { id: "u_nadia", name: "Nadia Islam", email: "" };
-
-/* ─── Feature snippets (real UI pieces, plausible data) ─── */
-
-function SettleSnippet() {
-  const balances = [
-    { person: rahim, net: 3500 },
-    { person: karim, net: -1050 },
-    { person: nadia, net: -2450 },
-  ];
-  return (
-    <div className="rounded-2xl border bg-card p-6 shadow-[0_8px_24px_rgb(31_27_22/0.06)]">
-      <div className="flex items-baseline justify-between">
-        <p className="font-medium">Balances</p>
-        <p className="text-sm text-muted-foreground tabular-nums">{formatBDT(13250)} spent</p>
-      </div>
-      <ul className="mt-5 space-y-4">
-        {balances.map((b) => (
-          <li key={b.person.id} className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2">
-                <PersonAvatar person={b.person} size="sm" /> {b.person.name}
-              </span>
-              <span className={cn("font-medium tabular-nums", b.net > 0 ? "text-success-foreground" : "text-destructive")}>
-                {b.net > 0 ? "+" : ""}
-                {formatBDT(b.net)}
-              </span>
-            </div>
-            <div className="relative h-1.5 rounded-full bg-muted" aria-hidden="true">
-              <span className="absolute inset-y-0 left-1/2 w-px bg-foreground/15" />
-              <span
-                className={cn("absolute inset-y-0 rounded-full", b.net > 0 ? "left-1/2 bg-accent" : "right-1/2 bg-destructive/60")}
-                style={{ width: `${(Math.abs(b.net) / 3500) * 50}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-6 space-y-2 border-t pt-5">
-        <p className="text-sm text-muted-foreground">Settle up in 2 payments</p>
-        {[
-          { from: "Nadia", amount: 2450 },
-          { from: "Karim", amount: 1050 },
-        ].map((t) => (
-          <p key={t.from} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm">
-            <span className="flex items-center gap-2">
-              {t.from} <ArrowRight className="size-3.5 text-muted-foreground" /> Rahim
-            </span>
-            <span className="font-medium tabular-nums">{formatBDT(t.amount)}</span>
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function QuoteSnippet() {
-  return (
-    <div className="rounded-2xl border bg-card p-6 shadow-[0_8px_24px_rgb(31_27_22/0.06)]">
-      <p className="text-sm text-muted-foreground">CNG Sylhet to Jaflong · 8 reports</p>
-      <p className="mt-1 text-[28px] leading-8 font-medium tabular-nums">{formatBDT(1900)}</p>
-      <p className="text-sm text-muted-foreground">typical price</p>
-      <div className="mt-6 space-y-2">
-        <div className="relative h-2 rounded-full bg-muted" aria-hidden="true">
-          <span className="absolute inset-y-0 left-[27.5%] w-[27.5%] rounded-full bg-accent/25" />
-          <span className="absolute -top-0.5 left-[40%] h-3 w-0.5 rounded-full bg-accent" />
-          <span className="absolute -top-1 left-[96%] size-4 -translate-x-1/2 rounded-full border-2 border-card bg-destructive" />
-        </div>
-        <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-          <span>{formatBDT(1500)}</span>
-          <span>Most pay {formatBDT(1775)}–{formatBDT(2050)}</span>
-          <span>{formatBDT(2500)}</span>
-        </div>
-      </div>
-      <div className="mt-6 flex gap-3 rounded-xl bg-destructive/8 px-4 py-3 text-sm text-destructive">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-        <div>
-          <p className="font-medium">Quoted {formatBDT(2600)}: overpriced</p>
-          <p className="opacity-85">{formatBDT(700)} above typical. Anything over {formatBDT(2460)} is flagged.</p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const destinations = [
   { photo: photos.sylhetTea, name: "Sylhet tea gardens", note: "Srimangal, Malnichhara" },
@@ -120,34 +32,9 @@ export default function LandingPage() {
           <Introducing />
 
           <RouteStory />
+          <Features />
 
           {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
-
-        {/* Money */}
-        <section className="reveal mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
-          <div className="max-w-md space-y-4">
-            <h2 className="font-display text-4xl leading-tight sm:text-5xl">Split costs in taka, settle in a few payments</h2>
-            <p className="text-[17px] leading-7 text-muted-foreground">
-              Add the hotel, the CNG or the dinner with an equal or custom split. Everyone sees what they owe, and Jatra
-              works out the fewest payments to make it square.
-            </p>
-          </div>
-          <SettleSnippet />
-        </section>
-
-        {/* Fair prices */}
-        <section className="reveal mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 lg:grid-cols-2">
-          <div className="lg:order-2 max-w-md space-y-4 lg:justify-self-end">
-            <h2 className="font-display text-4xl leading-tight sm:text-5xl">Know the fair price before you haggle</h2>
-            <p className="text-[17px] leading-7 text-muted-foreground">
-              Travellers report what they paid for CNGs, boats and rooms. Check a quote against what most people pay,
-              and see at once if it&apos;s too high.
-            </p>
-          </div>
-          <div className="lg:order-1">
-            <QuoteSnippet />
-          </div>
-        </section>
 
         {/* Places */}
         <section className="reveal mx-auto max-w-6xl px-6 py-24">

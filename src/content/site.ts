@@ -66,3 +66,25 @@ export const replan = {
     { title: "The group decides", body: "Owner and editors vote. A majority moves the stop, and everyone is told" },
   ],
 } as const;
+
+export const features = {
+  eyebrow: "What's inside",
+  title: { lead: "The whole trip in", highlight: "one place" },
+  items: [
+    {
+      key: "plan",
+      title: "Plan together",
+      body: "Create the trip and share an 8-letter code. Friends join as editors who can change the plan or viewers who follow along, and everyone sees the same days and stops.",
+    },
+    {
+      key: "money",
+      title: "Split costs in taka",
+      body: "Add the hotel, the CNG or the dinner with an equal or custom split. Everyone sees what they owe, and Jatra works out the fewest payments to make it square.",
+    },
+    {
+      key: "prices",
+      title: "Know the fair price",
+      body: "Travellers report what they paid for CNGs, boats and rooms. Check a quote against what most people pay, and anything more than 20% over the usual range is flagged.",
+    },
+  ],
+} as const;
