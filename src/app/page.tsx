@@ -7,6 +7,7 @@ import { RailDot } from "@/components/itinerary/rail";
 import { landingFonts } from "@/components/landing/fonts";
 import { Hero } from "@/components/landing/sections/hero";
 import { Navbar } from "@/components/landing/sections/navbar";
+import { ProblemStack } from "@/components/landing/sections/problem-stack";
 import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { RouteStory } from "@/components/landing/route-story";
 import { photos } from "@/lib/covers";
@@ -208,6 +209,7 @@ export default function LandingPage() {
         <Navbar />
         <main className="flex-1">
           <Hero />
+          <ProblemStack />
 
           {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
           <div className="relative z-10 mx-auto w-full max-w-5xl px-6">

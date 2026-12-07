@@ -14,3 +14,36 @@ export const hero = {
   primary: { label: "Start a trip", href: "/sign-up" },
   secondary: { label: "Join with a code", href: "/sign-in" },
 } as const;
+
+export const problems = {
+  eyebrow: "Sound familiar?",
+  title: { lead: "Group trips fall apart in the", highlight: "chat" },
+  /** Decorative outline text that slides behind the cards. */
+  marquee: "Scroll up · Road closed · Who paid? · Overpriced · ",
+  cards: [
+    {
+      icon: "chat",
+      tag: "Planning",
+      title: "The plan is buried in the group chat",
+      body: "Which day is Jaflong? Who booked the cottage? Everyone scrolls up, and everyone remembers it differently.",
+    },
+    {
+      icon: "rain",
+      tag: "On the road",
+      title: "Rain closes the road to Jaflong",
+      body: "Half of Day 2 stops working. Nobody knows what to move or when, and the group splits into five opinions.",
+    },
+    {
+      icon: "money",
+      tag: "Money",
+      title: "“Who paid for the CNG?”",
+      body: "One person paid for the cottage, another for the boat, a third for dinner. Settling up turns into a week of messages.",
+    },
+    {
+      icon: "price",
+      tag: "Prices",
+      title: "Quoted ৳2,600 for a ৳1,900 ride",
+      body: "Away from home you can't tell a fair price from a tourist price, so you pay what you're told.",
+    },
+  ],
+} as const;
