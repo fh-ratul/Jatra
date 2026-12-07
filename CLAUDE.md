@@ -33,6 +33,8 @@ npm run lint        # eslint
 - Show money as `৳1,250` (`Intl.NumberFormat('en-BD')`).
 
 ## Design system
+Follow DESIGN.md for all UI work on the landing page (`/`). Its dark-first look (gradients, glows) applies there only; the rules below stay in force for every app page.
+
 - Tokens live in `src/app/globals.css`. Warm paper neutrals; `primary`/`ink` = near-black for primary actions; `accent` = tea green for links, selection, progress and positive numbers; `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows.
 - Type: Instrument Sans for UI (weights 400/500), `font-display` (Instrument Serif) only for page titles and hero headlines, Geist Mono for codes. Sentence case, no trailing periods on short labels.
 - Signature: the dotted route line with stop dots (`RailDot`), used in the logo, itinerary rail and step lists, and in 3D on the landing page. Nowhere else.
