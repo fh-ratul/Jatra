@@ -47,3 +47,11 @@ export const problems = {
     },
   ],
 } as const;
+
+export const introducing = {
+  eyebrow: "Introducing",
+  /** Split into letters for the reveal; screen readers get the whole word. */
+  name: "Jatra",
+  tagline:
+    "One shared page for the trip: the days, the votes, the money and the warnings. This is Day 2 of a Sylhet weekend, a few minutes after a rain alert.",
+} as const;
