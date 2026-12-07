@@ -88,3 +88,17 @@ export const features = {
     },
   ],
 } as const;
+
+export const journey = {
+  eyebrow: "How a trip goes",
+  title: { lead: "From the group chat to", highlight: "settled up" },
+  /** The callout above the track. */
+  trip: "Sylhet Getaway · 9–11 Dec · 3 friends",
+  steps: [
+    { icon: "create", when: "A week before", title: "Create the trip", body: "Name it, pick the place and the dates. You're the owner." },
+    { icon: "invite", when: "Same evening", title: "Invite the group", body: "Share the code. Friends join as editors or viewers." },
+    { icon: "plan", when: "Before you go", title: "Plan the days", body: "Add stops with times and places, day by day." },
+    { icon: "travel", when: "On the road", title: "Adjust to the weather", body: "Rain hits Jaflong. Affected stops are flagged and the group votes on a new time." },
+    { icon: "settle", when: "Back home", title: "Settle up", body: "Everyone's costs are in. Square it in the fewest payments." },
+  ],
+} as const;

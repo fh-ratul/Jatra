@@ -5,6 +5,7 @@ import { landingFonts } from "@/components/landing/fonts";
 import { Features } from "@/components/landing/sections/features";
 import { Hero } from "@/components/landing/sections/hero";
 import { Introducing } from "@/components/landing/sections/introducing";
+import { Journey } from "@/components/landing/sections/journey";
 import { Navbar } from "@/components/landing/sections/navbar";
 import { ProblemStack } from "@/components/landing/sections/problem-stack";
 import { RouteStory } from "@/components/landing/sections/route-story";
@@ -33,6 +34,7 @@ export default function LandingPage() {
 
           <RouteStory />
           <Features />
+          <Journey />
 
           {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
 
