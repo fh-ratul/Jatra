@@ -117,7 +117,7 @@ Rules:
 
 - **Display font** (headings): Clash Display, Satoshi, Cabinet Grotesk, or Space Grotesk.
 - **Body font**: Plus Jakarta Sans, Inter, or Manrope.
-- Scale: hero `clamp(2.5rem, 6vw, 5.5rem)`, section titles `clamp(2rem, 4vw, 3.5rem)`, body `1rem–1.125rem`.
+- Scale: hero `clamp(2.5rem, 5vw, 4.75rem)`, section titles `clamp(2rem, 4vw, 3.5rem)`, body `1rem–1.125rem`.
 - Headings: tight tracking (`tracking-tight`), line-height `1.05`.
 - Small eyebrow labels above titles: uppercase, wide letter-spacing (`tracking-[0.3em]`), `text-xs`, muted.
 

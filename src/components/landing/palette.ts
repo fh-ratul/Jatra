@@ -7,9 +7,11 @@ import * as THREE from "three";
 export type Palette = { background: string; foreground: string; raised: string; accent: string; marigold: string; card: string };
 
 function readPalette(): Palette {
-  const css = getComputedStyle(document.documentElement);
+  // The scenes only live on the landing page, whose root forces the dark theme with its own `dark` class.
+  const scope = document.querySelector<HTMLElement>(".landing") ?? document.documentElement;
+  const css = getComputedStyle(scope);
   const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const dark = document.documentElement.classList.contains("dark");
+  const dark = scope.closest(".dark") !== null;
   return {
     background: v("--background", "#f7f4ee"),
     foreground: v("--foreground", "#1f1b16"),

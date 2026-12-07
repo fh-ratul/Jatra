@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CloudRain, MapPin, TriangleAlert } from "lucide-react";
-import { Logo } from "@/components/shared/logo";
 import { PersonAvatar } from "@/components/shared/person-avatar";
 import { ToneBadge } from "@/components/shared/badges";
 import { RailDot } from "@/components/itinerary/rail";
-import { HeroVisual } from "@/components/landing/hero-visual";
+import { landingFonts } from "@/components/landing/fonts";
+import { Hero } from "@/components/landing/sections/hero";
+import { Navbar } from "@/components/landing/sections/navbar";
+import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { RouteStory } from "@/components/landing/route-story";
-import { buttonVariants } from "@/components/ui/button";
 import { photos } from "@/lib/covers";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,6 @@ import type { ItemStatus } from "@/lib/view-types";
 const rahim = { id: "u_rahim", name: "Rahim Uddin", email: "" };
 const karim = { id: "u_karim", name: "Karim Hossain", email: "" };
 const nadia = { id: "u_nadia", name: "Nadia Islam", email: "" };
-
-const heroButton = "h-11 rounded-[10px] px-5 text-[15px]";
 
 /* ─── Hero product view: one day of the Sylhet trip after a rain warning ─── */
 
@@ -203,49 +202,18 @@ const destinations = [
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-1 flex-col">
-      {/* Hero: headline beside a floating 3D island of the trip (route, rain-flagged stop, moved stop) */}
-      <section className="relative isolate overflow-hidden">
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
-          <Logo />
-          <nav className="flex items-center gap-2">
-            <Link href="/sign-in" className="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-accent">
-              Sign in
-            </Link>
-            <Link href="/sign-up" className={buttonVariants({ className: "h-9 rounded-[10px] px-4" })}>
-              Get started
-            </Link>
-          </nav>
-        </header>
+    <SmoothScroll>
+      <div className={cn(landingFonts, "landing dark relative flex flex-1 flex-col")}>
+        <div aria-hidden="true" className="noise fixed inset-0 z-50" />
+        <Navbar />
+        <main className="flex-1">
+          <Hero />
 
-        <div className="mx-auto grid max-w-6xl items-center gap-2 px-6 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-6 lg:pt-6">
-          <div className="max-w-2xl space-y-6">
-            <p className="animate-enter text-sm font-medium text-accent">For friends travelling across Bangladesh</p>
-            <h1 className="animate-enter font-display text-[44px] leading-[1.04] tracking-[-0.02em] sm:text-[64px]" style={{ "--i": 1 } as React.CSSProperties}>
-              Plan the trip together. Re‑plan it when the road closes
-            </h1>
-            <p className="animate-enter max-w-[34rem] text-lg leading-8 text-foreground/75" style={{ "--i": 2 } as React.CSSProperties}>
-              One shared itinerary, votes and money for the whole group. When rain or a hartal hits your route, Jatra
-              flags the stops it touches and suggests a new time.
-            </p>
-            <div className="animate-enter flex flex-wrap gap-3 pt-2" style={{ "--i": 3 } as React.CSSProperties}>
-              <Link href="/sign-up" className={buttonVariants({ className: heroButton })}>
-                Start a trip <ArrowRight />
-              </Link>
-              <Link href="/sign-in" className={buttonVariants({ variant: "outline", className: cn(heroButton, "bg-card/70 backdrop-blur-sm") })}>
-                Join with a code
-              </Link>
-            </div>
+          {/* Sections below are the previous landing page, rebuilt one prompt at a time (DESIGN.md Part 6). */}
+          <div className="relative z-10 mx-auto w-full max-w-5xl px-6">
+            <ProductWindow />
           </div>
-          <HeroVisual className="-mx-6 h-[380px] sm:h-[480px] lg:mr-[-4.5rem] lg:ml-0 lg:h-[620px]" />
-        </div>
-      </section>
 
-      <div className="relative z-10 mx-auto -mt-6 w-full max-w-5xl px-6 lg:-mt-16">
-        <ProductWindow />
-      </div>
-
-      <main className="flex-1">
         {/* How re-planning works: pinned 3D route scene driven by scroll */}
         <div className="pt-24">
           <RouteStory />
@@ -321,7 +289,8 @@ export default function LandingPage() {
             </Link>
           </div>
         </section>
-      </main>
-    </div>
+        </main>
+      </div>
+    </SmoothScroll>
   );
 }

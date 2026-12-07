@@ -73,7 +73,7 @@
   --color-paper: #f7f4ee;
   --color-paper-fg: #1f1b16;
   --color-paper-muted: #5f574b;
-  --text-hero: clamp(2.5rem, 6vw, 5.5rem);
+  --text-hero: clamp(2.5rem, 5vw, 4.75rem);
   --text-hero--line-height: 1.05;
   --text-section: clamp(2rem, 4vw, 3.5rem);
   --text-section--line-height: 1.05;
@@ -296,6 +296,41 @@
 
 @utility animate-drift {
   animation: glow-drift 18s ease-in-out infinite;
+}
+
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Hero headline words, staggered with style={{ "--i": n }}. CSS rather than GSAP so it starts with
+ * the server-rendered first paint: no flash of the finished headline before hydration.
+ */
+@utility animate-word-rise {
+  animation: word-rise 900ms var(--ease-out-soft) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-nav-drop {
+  animation: nav-drop 700ms var(--ease-out-soft) both;
 }
 
 /* ─── View transitions (React <ViewTransition>, see next/dist/docs view-transitions guide) ── */
