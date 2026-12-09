@@ -17,7 +17,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     // Fonts swap in after first paint and shift layout; re-measure every trigger once they land.
     void document.fonts.ready.then(() => ScrollTrigger.refresh());
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Touch screens keep native momentum scrolling (better feel, no per-frame loop on phones).
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     // `anchors`: in-page links (navbar, footer) glide instead of jumping.
     const lenis = new Lenis({ lerp: 0.1, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
