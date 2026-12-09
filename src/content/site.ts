@@ -20,14 +20,18 @@ export const hero = {
     "One shared itinerary, votes and money for the whole group. When rain or a hartal hits your route, Jatra flags the stops it touches and suggests a new time.",
   primary: { label: "Start a trip", href: "/sign-up" },
   secondary: { label: "Join with a code", href: "/sign-in" },
-  /** Key of `photos` in src/lib/covers.ts, framed on the right. */
-  photo: "sylhetTea",
-  /** Floating cards over the photo: real states from the Sylhet demo trip. */
-  cards: {
-    alert: { title: "Heavy rain in Jaflong", meta: "10 Dec · 2 stops affected" },
-    vote: { title: "Move CNG to Jaflong", from: "Day 2 · 8:00", to: "Day 3 · 8:00", tally: "2 of 2 approved" },
-    owed: { label: "Rahim is owed", amount: 3500 },
-  },
+  /** Key of `photos` in src/lib/covers.ts: the wide photo under the headline. */
+  photo: "srimangal",
+  /** The demo trip drawn over the photo; scrolling drives the bus along `route`. */
+  trip: { name: "Sylhet Getaway", meta: "9–11 Dec · 3 friends", people: ["R", "N", "T"] },
+  route: [
+    { place: "Dhaka", when: "Day 1 · 6:00" },
+    { place: "Srimangal", when: "Day 1 · 11:00" },
+    { place: "Sylhet", when: "Day 1 · 17:00" },
+    { place: "Jaflong", when: "Day 2 · 8:00" },
+  ],
+  /** Pops in when the bus reaches the last stop; the re-planning story picks it up later. */
+  alert: { title: "Heavy rain in Jaflong", meta: "10 Dec · 2 stops affected" },
 } as const;
 
 export const problems = {

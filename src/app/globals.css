@@ -300,21 +300,6 @@
   animation-delay: calc(120ms + var(--i, 0) * 60ms);
 }
 
-/* Draws an SVG path once (put pathLength="1" on it). Used as a mask so dotted routes "travel" in. */
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@utility animate-draw {
-  stroke-dasharray: 1;
-  animation: draw 1.6s var(--ease-out-soft) 700ms both;
-}
-
 @keyframes nav-drop {
   from {
     opacity: 0;

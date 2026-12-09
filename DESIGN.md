@@ -29,7 +29,7 @@ Theme:             Light (changed from the guide's dark-first default): the app'
                    No 3D (too heavy); scroll animation carries the page.
 Primary color:     #2f6b4f  deep tea (the app's accent); soft #7fb89a for fills only
 Accent color:      #f0c873  marigold (the app's "affected" colour)
-Sections wanted:   Hero (1, photo + floating UI cards), card stack (2), Introducing reveal (5),
+Sections wanted:   Hero (1, centred; wide photo with the demo trip route, scroll drives the bus), card stack (2), Introducing reveal (5),
                    re-planning story (pinned trip card), numbered features (4), journey timeline (9),
                    destinations marquee (11), FAQ + final CTA + footer (12)
 Real content:      From the product itself: the Sylhet Getaway demo trip, real feature rules
