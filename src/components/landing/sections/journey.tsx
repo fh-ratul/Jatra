@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { CalendarDays, CloudRain, HandCoins, MapPin, MapPinPlus, UserPlus, type LucideIcon } from "lucide-react";
-import { GradientText } from "@/components/landing/ui/gradient-text";
+import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { journey } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -73,21 +73,20 @@ export function Journey() {
 
   return (
     <section ref={section} id="journey" aria-labelledby="journey-heading" className="relative py-8 md:py-12">
-      <div className="relative mx-2 overflow-hidden rounded-[2rem] bg-paper text-paper-fg md:mx-4">
+      <div className="relative mx-2 overflow-hidden rounded-[2rem] bg-card text-foreground md:mx-4">
         <div className="landing-container py-24 md:py-32">
           <SectionHeading
             id="journey-heading"
-            tone="light"
             align="center"
             eyebrow={journey.eyebrow}
             title={
               <>
-                {journey.title.lead} <GradientText tone="light">{journey.title.highlight}</GradientText>
+                {journey.title.lead} <Highlight>{journey.title.highlight}</Highlight>
               </>
             }
           />
 
-          <p className="mx-auto mt-10 flex w-fit items-center gap-2 rounded-full border border-paper-fg/10 bg-white/70 px-4 py-2 text-sm text-paper-muted shadow-[0_8px_24px_-12px_rgb(31_27_22/0.25)]">
+          <p className="mx-auto mt-10 flex w-fit items-center gap-2 rounded-full border border-foreground/10 bg-white/70 px-4 py-2 text-sm text-muted-foreground shadow-[0_8px_24px_-12px_rgb(31_27_22/0.25)]">
             <MapPin aria-hidden="true" className="size-4 text-[#3d7a5c]" strokeWidth={1.75} /> {journey.trip}
           </p>
 
@@ -95,7 +94,7 @@ export function Journey() {
             {/* Wide only: one dotted route from the first stop's centre to the last one's. */}
             <span
               aria-hidden="true"
-              className="absolute top-7 right-[10%] left-[10%] hidden -translate-y-1/2 border-t-2 border-dotted border-paper-fg/25 md:block"
+              className="absolute top-7 right-[10%] left-[10%] hidden -translate-y-1/2 border-t-2 border-dotted border-foreground/25 md:block"
             >
               <span data-fill className={cn("absolute inset-x-0 -top-0.5 h-0.5 origin-left rounded-full bg-linear-to-r", fillGradient)} />
             </span>
@@ -109,19 +108,19 @@ export function Journey() {
                   {i < last && (
                     <span
                       aria-hidden="true"
-                      className="absolute top-7 left-[27px] h-[calc(100%+2.5rem)] border-l-2 border-dotted border-paper-fg/25 md:hidden"
+                      className="absolute top-7 left-[27px] h-[calc(100%+2.5rem)] border-l-2 border-dotted border-foreground/25 md:hidden"
                     >
                       <span data-seg className={cn("absolute inset-y-0 -left-0.5 w-0.5 origin-top rounded-full bg-linear-to-b", fillGradient)} />
                     </span>
                   )}
 
-                  <span className="relative z-10 grid size-14 place-items-center rounded-full border border-paper-fg/15 bg-paper text-paper-muted">
+                  <span className="relative z-10 grid size-14 place-items-center rounded-full border border-foreground/15 bg-card text-muted-foreground">
                     <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
                     <span
                       data-lit
                       className={cn(
                         "absolute -inset-px grid place-items-center rounded-full motion-safe:opacity-0",
-                        disruption ? "bg-marigold text-paper-fg" : "bg-paper-fg text-tea",
+                        disruption ? "bg-marigold text-foreground" : "bg-foreground text-tea",
                       )}
                     >
                       <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
@@ -129,9 +128,9 @@ export function Journey() {
                   </span>
 
                   <div data-label className="pt-1 md:pt-0 md:mt-5">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-paper-muted uppercase">{step.when}</p>
-                    <h3 className="mt-2 font-landing-display text-lg font-semibold tracking-tight">{step.title}</h3>
-                    <p className="mt-1.5 text-sm text-pretty text-paper-muted">{step.body}</p>
+                    <p className="text-xs font-medium text-muted-foreground">{step.when}</p>
+                    <h3 className="mt-1.5 font-display text-2xl">{step.title}</h3>
+                    <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{step.body}</p>
                   </div>
                 </li>
               );

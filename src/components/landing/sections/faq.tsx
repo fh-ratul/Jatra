@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { GradientText } from "@/components/landing/ui/gradient-text";
+import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { faq } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -23,13 +23,13 @@ export function Faq() {
           eyebrow={faq.eyebrow}
           title={
             <>
-              {faq.title.lead} <GradientText>{faq.title.highlight}</GradientText>
+              {faq.title.lead} <Highlight>{faq.title.highlight}</Highlight>
             </>
           }
           description={faq.description}
         />
 
-        <ul className="divide-y divide-white/10 border-y border-white/10">
+        <ul className="divide-y divide-border border-y border-border">
           {faq.items.map((item, i) => {
             const isOpen = open === i;
             return (
@@ -41,14 +41,14 @@ export function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-a-${i}`}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="group/q flex w-full items-center justify-between gap-6 py-6 text-left font-landing-display text-lg font-medium tracking-tight text-night-fg transition-colors hover:text-tea focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marigold md:text-xl"
+                    className="group/q flex w-full items-center justify-between gap-6 py-6 text-left font-display text-lg text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-xl"
                   >
                     {item.q}
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-full border border-white/10 transition-[transform,background-color,color] duration-300 ease-out-soft",
-                        isOpen ? "rotate-45 bg-tea text-night" : "bg-white/5 text-night-muted group-hover/q:text-night-fg",
+                        "grid size-9 shrink-0 place-items-center rounded-full border border-border transition-[transform,background-color,color] duration-300 ease-out-soft",
+                        isOpen ? "rotate-45 bg-primary text-primary-foreground" : "bg-card text-muted-foreground group-hover/q:text-foreground",
                       )}
                     >
                       <Plus className="size-4" strokeWidth={2} />
@@ -68,7 +68,7 @@ export function Faq() {
                   <div className="overflow-hidden">
                     <p
                       className={cn(
-                        "max-w-2xl pr-12 pb-6 text-base text-pretty text-night-muted transition-opacity duration-300 ease-out-soft motion-reduce:transition-none",
+                        "max-w-2xl pr-12 pb-6 text-base text-pretty text-muted-foreground transition-opacity duration-300 ease-out-soft motion-reduce:transition-none",
                         isOpen ? "opacity-100" : "opacity-0",
                       )}
                     >

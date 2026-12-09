@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { PlanVisual, QuoteVisual, SettleVisual } from "@/components/landing/feature-visuals";
 import { GlowBlob } from "@/components/landing/ui/glow-blob";
-import { GradientText } from "@/components/landing/ui/gradient-text";
+import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { features } from "@/content/site";
 import { formatBDT } from "@/lib/format";
@@ -115,19 +115,19 @@ export function Features() {
             eyebrow={features.eyebrow}
             title={
               <>
-                {features.title.lead} <GradientText>{features.title.highlight}</GradientText>
+                {features.title.lead} <Highlight>{features.title.highlight}</Highlight>
               </>
             }
           />
 
           <div className="mt-14 flex flex-col gap-20 md:gap-24 lg:motion-safe:mt-12 lg:motion-safe:grid lg:motion-safe:grid-cols-[2px_minmax(0,0.9fr)_minmax(0,1fr)] lg:motion-safe:grid-rows-[auto_1fr] lg:motion-safe:gap-x-14 lg:motion-safe:gap-y-4">
             {/* Pinned only: progress rail and the rolling number. */}
-            <div aria-hidden="true" className="relative col-start-1 row-span-2 row-start-1 hidden rounded-full bg-white/10 lg:motion-safe:block">
-              <div data-progress className="absolute inset-0 origin-top rounded-full bg-linear-to-b from-tea to-marigold" />
+            <div aria-hidden="true" className="relative col-start-1 row-span-2 row-start-1 hidden rounded-full bg-foreground/10 lg:motion-safe:block">
+              <div data-progress className="absolute inset-0 origin-top rounded-full bg-accent" />
             </div>
             <p
               aria-hidden="true"
-              className="col-start-2 row-start-1 hidden font-landing-display text-[clamp(4.5rem,7vw,6.5rem)] leading-none font-bold text-transparent [-webkit-text-stroke:1.5px_var(--color-tea)] lg:motion-safe:block"
+              className="col-start-2 row-start-1 hidden font-display text-[clamp(4.5rem,7vw,6.5rem)] leading-none text-transparent [-webkit-text-stroke:1.5px_var(--accent)] lg:motion-safe:block"
             >
               0
               <span className="inline-block h-[1em] overflow-hidden align-top">
@@ -151,11 +151,11 @@ export function Features() {
                   className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-center md:gap-12 lg:motion-safe:contents"
                 >
                   <div data-text className={cn("flex flex-col gap-4 lg:motion-safe:col-start-2 lg:motion-safe:row-start-2", later)}>
-                    <span className="font-mono text-sm text-tea tabular-nums lg:motion-safe:hidden">
+                    <span className="font-mono text-sm text-accent tabular-nums lg:motion-safe:hidden">
                       {pad(i + 1)} / {pad(count)}
                     </span>
-                    <h3 className="font-landing-display text-3xl font-semibold tracking-tight text-balance md:text-4xl">{item.title}</h3>
-                    <p className="max-w-md text-base text-pretty text-night-muted md:text-lg">{item.body}</p>
+                    <h3 className="font-display text-3xl text-balance md:text-4xl">{item.title}</h3>
+                    <p className="max-w-md text-base text-pretty text-muted-foreground md:text-lg">{item.body}</p>
                   </div>
                   <div
                     data-visual

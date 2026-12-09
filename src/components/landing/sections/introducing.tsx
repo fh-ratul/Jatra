@@ -14,7 +14,7 @@ const MOTION = "(prefers-reduced-motion: no-preference)";
 const OPEN = "inset(0% 0% 0% 0% round 2rem)";
 
 /**
- * Pattern 5. A tea-to-marigold panel opens from a small rounded rect to the full width as it scrolls in,
+ * Pattern 5. A soft tea-to-marigold panel opens from a small rounded rect to the full width as it scrolls in,
  * the name's letters rise in one by one, and the product window slides up into it. Not pinned.
  * Reduced motion: the open panel, still.
  */
@@ -58,7 +58,7 @@ export function Introducing() {
     <section ref={section} id="introducing" aria-labelledby="introducing-heading" className="relative pb-16 md:pb-24">
       <div
         data-panel
-        className="relative mx-2 overflow-hidden rounded-[2rem] bg-linear-150 from-tea to-marigold text-night will-change-[clip-path] md:mx-4"
+        className="relative mx-2 overflow-hidden rounded-[2rem] bg-linear-150 from-[#d3e6da] to-[#f6e2b3] text-foreground will-change-[clip-path] md:mx-4"
       >
         {/* Soft light from the top so the gradient reads as a surface, not a flat fill. */}
         <div
@@ -67,12 +67,12 @@ export function Introducing() {
         />
 
         <div className="landing-container relative flex flex-col items-center pt-20 pb-16 text-center md:pt-28 md:pb-24">
-          <p data-eyebrow className="pl-[0.5em] text-xs font-semibold tracking-[0.5em] text-night/70 uppercase md:text-sm">
+          <p data-eyebrow className="text-sm font-medium text-accent md:text-base">
             {introducing.eyebrow}
           </p>
           <h2
             id="introducing-heading"
-            className="mt-4 font-landing-display text-[clamp(5.5rem,22vw,17rem)] leading-[0.85] font-bold tracking-[-0.04em]"
+            className="mt-2 pb-[0.12em] font-display text-[clamp(5.5rem,22vw,17rem)] leading-[0.9]"
           >
             <span className="sr-only">{introducing.name}</span>
             <span aria-hidden="true">
@@ -83,7 +83,7 @@ export function Introducing() {
               ))}
             </span>
           </h2>
-          <p data-tagline className="mt-6 max-w-xl text-base text-pretty text-night/75 md:text-lg">
+          <p data-tagline className="mt-6 max-w-xl text-base text-pretty text-foreground/80 md:text-lg">
             {introducing.tagline}
           </p>
 

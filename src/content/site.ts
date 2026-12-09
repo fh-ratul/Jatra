@@ -14,12 +14,20 @@ export const nav = {
 
 export const hero = {
   eyebrow: "For friends travelling across Bangladesh",
-  /** Split into words for the load stagger; `highlight` gets the gradient. */
+  /** Split into words for the load stagger; `highlight` is set in italic. */
   headline: { lead: "Plan the trip together. Re-plan it when the road", highlight: "closes" },
   subtitle:
     "One shared itinerary, votes and money for the whole group. When rain or a hartal hits your route, Jatra flags the stops it touches and suggests a new time.",
   primary: { label: "Start a trip", href: "/sign-up" },
   secondary: { label: "Join with a code", href: "/sign-in" },
+  /** Key of `photos` in src/lib/covers.ts, framed on the right. */
+  photo: "sylhetTea",
+  /** Floating cards over the photo: real states from the Sylhet demo trip. */
+  cards: {
+    alert: { title: "Heavy rain in Jaflong", meta: "10 Dec · 2 stops affected" },
+    vote: { title: "Move CNG to Jaflong", from: "Day 2 · 8:00", to: "Day 3 · 8:00", tally: "2 of 2 approved" },
+    owed: { label: "Rahim is owed", amount: 3500 },
+  },
 } as const;
 
 export const problems = {
@@ -72,6 +80,24 @@ export const replan = {
     { title: "Your plan is checked", body: "Stops in that place on those days are flagged, and Jatra finds the next free slot" },
     { title: "The group decides", body: "Owner and editors vote. A majority moves the stop, and everyone is told" },
   ],
+  /** The trip card the story plays out on. Two affected stops move from Day 2 to Day 3's free slots. */
+  board: {
+    trip: "Sylhet Getaway",
+    meta: "9–11 Dec · 3 friends",
+    alert: "Heavy rain in Jaflong · 10 Dec",
+    days: ["Day 2 · Thu 10 Dec", "Day 3 · Fri 11 Dec"],
+    moving: [
+      { time: "8:00", title: "CNG to Jaflong" },
+      { time: "11:00", title: "Zero Point boat" },
+    ],
+    stay: { time: "17:00", title: "Lalakhal" },
+    dayThree: { time: "15:00", title: "Tea estate walk" },
+    affected: "Affected",
+    moved: "Moved",
+    free: "Free slot",
+    movedNote: "Moved to Day 3",
+    vote: { title: "Move 2 stops to Day 3", pending: "Voting…", done: "2 of 2 approved" },
+  },
 } as const;
 
 export const features = {

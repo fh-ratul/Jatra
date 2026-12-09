@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { CloudRain, MessagesSquare, Tag, Wallet, type LucideIcon } from "lucide-react";
-import { GradientText } from "@/components/landing/ui/gradient-text";
+import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { problems } from "@/content/site";
 import { cn } from "@/lib/utils";
@@ -85,7 +85,7 @@ export function ProblemStack() {
         <p
           data-marquee
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-0 hidden -translate-y-1/4 font-landing-display text-[13vw] leading-none font-bold whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1px_rgb(243_238_228/0.1)] md:motion-safe:block"
+          className="pointer-events-none absolute top-1/2 left-0 hidden -translate-y-1/4 font-display text-[13vw] leading-none whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1px_rgb(31_27_22/0.09)] md:motion-safe:block"
         >
           {problems.marquee}
           {problems.marquee}
@@ -97,7 +97,7 @@ export function ProblemStack() {
             eyebrow={problems.eyebrow}
             title={
               <>
-                {problems.title.lead} <GradientText>{problems.title.highlight}</GradientText>
+                {problems.title.lead} <Highlight>{problems.title.highlight}</Highlight>
               </>
             }
             className="md:motion-safe:mx-auto md:motion-safe:items-center md:motion-safe:text-center"
@@ -112,28 +112,28 @@ export function ProblemStack() {
                   key={card.title}
                   data-card
                   style={{ zIndex: count - i }}
-                  className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-night-raised p-7 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.8)] will-change-transform md:motion-safe:absolute md:motion-safe:inset-0"
+                  className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-7 shadow-[0_24px_48px_-28px_rgb(31_27_22/0.4)] will-change-transform md:motion-safe:absolute md:motion-safe:inset-0"
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-3 text-sm text-night-muted">
+                    <span className="flex items-center gap-3 text-sm text-muted-foreground">
                       <span
                         className={cn(
                           "grid size-10 place-items-center rounded-full",
-                          affected ? "bg-marigold/12 text-marigold" : "bg-tea/12 text-tea",
+                          affected ? "bg-warning text-warning-foreground" : "bg-success text-accent",
                         )}
                       >
                         <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
                       </span>
                       {card.tag}
                     </span>
-                    <span className="font-mono text-xs text-night-muted tabular-nums">
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
                       {String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="font-landing-display text-2xl leading-tight font-semibold tracking-tight text-balance md:text-[1.75rem]">
+                  <h3 className="font-display text-3xl leading-tight text-balance md:text-[2.1rem]">
                     {card.title}
                   </h3>
-                  <p className="text-night-muted text-pretty">{card.body}</p>
+                  <p className="text-muted-foreground text-pretty">{card.body}</p>
                 </li>
               );
             })}

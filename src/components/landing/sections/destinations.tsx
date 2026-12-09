@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import { MapPin, Pause, Play } from "lucide-react";
-import { GradientText } from "@/components/landing/ui/gradient-text";
+import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { destinations } from "@/content/site";
 import { photos } from "@/lib/covers";
@@ -17,7 +17,7 @@ const SETS_PER_HALF = 3;
 function PhotoCard({ place, decorative }: { place: Place; decorative?: boolean }) {
   const photo = photos[place.photo];
   return (
-    <figure className="group/card relative aspect-[4/3] w-[280px] shrink-0 overflow-hidden rounded-2xl bg-night-raised md:w-[400px]">
+    <figure className="group/card relative aspect-[4/3] w-[280px] shrink-0 overflow-hidden rounded-2xl bg-card md:w-[400px]">
       <Image
         src={photo.src}
         alt={decorative ? "" : photo.alt}
@@ -26,10 +26,10 @@ function PhotoCard({ place, decorative }: { place: Place; decorative?: boolean }
         sizes="(min-width: 768px) 400px, 280px"
         className="object-cover transition-transform duration-700 ease-out-soft group-hover/card:scale-105"
       />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-night/85 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/70 to-transparent" />
       <figcaption className="absolute inset-x-0 bottom-0 p-5">
-        <p className="font-landing-display text-lg font-semibold tracking-tight text-night-fg">{place.name}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-night-fg/75">
+        <p className="font-display text-2xl text-white">{place.name}</p>
+        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-white/80">
           <MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.75} /> {place.note}
         </p>
       </figcaption>
@@ -87,7 +87,7 @@ export function Destinations() {
           eyebrow={destinations.eyebrow}
           title={
             <>
-              {destinations.title.lead} <GradientText>{destinations.title.highlight}</GradientText>
+              {destinations.title.lead} <Highlight>{destinations.title.highlight}</Highlight>
             </>
           }
           description={destinations.description}
@@ -96,7 +96,7 @@ export function Destinations() {
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? destinations.play : destinations.pause}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 text-night-fg backdrop-blur-xl transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marigold motion-reduce:hidden"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground backdrop-blur-xl transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:hidden"
         >
           {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
         </button>

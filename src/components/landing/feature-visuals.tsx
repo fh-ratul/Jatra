@@ -5,7 +5,7 @@ import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /* Real UI pieces from the app with the Sylhet demo trip's data. Shared card shell: */
-const card = "rounded-2xl border bg-card p-6 text-left text-foreground shadow-[0_32px_64px_-32px_rgb(0_0_0/0.7)]";
+const card = "rounded-2xl border bg-card p-6 text-left text-foreground shadow-[0_32px_64px_-36px_rgb(31_27_22/0.45)]";
 
 const rahim = { id: "u_rahim", name: "Rahim Uddin", email: "" };
 const karim = { id: "u_karim", name: "Karim Hossain", email: "" };
