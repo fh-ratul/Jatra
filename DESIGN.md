@@ -24,10 +24,13 @@ Audience:          Groups of friends and students planning weekend trips (Sylhet
                    recommendation and want to know if it is worth moving the plan out of the chat.
 Main goal (CTA):   Start a trip (secondary: Join with a code)
 Tone:              Warm, confident, local. Plain words, no hype.
-Primary color:     #7fb89a  tea green (dark-mode accent of the app)
+Theme:             Light (changed from the guide's dark-first default): the app's own warm
+                   paper, ink and fonts (Instrument Serif headlines, Instrument Sans text).
+                   No 3D (too heavy); scroll animation carries the page.
+Primary color:     #2f6b4f  deep tea (the app's accent); soft #7fb89a for fills only
 Accent color:      #f0c873  marigold (the app's "affected" colour)
-Sections wanted:   Hero (1), card stack (2), Introducing reveal (5), re-planning story
-                   (existing 3D scene), numbered features (4), journey timeline (9),
+Sections wanted:   Hero (1, photo + floating UI cards), card stack (2), Introducing reveal (5),
+                   re-planning story (pinned trip card), numbered features (4), journey timeline (9),
                    destinations marquee (11), FAQ + final CTA + footer (12)
 Real content:      From the product itself: the Sylhet Getaway demo trip, real feature rules
                    (majority vote, fewest payments, 20 price reports a day). No invented
