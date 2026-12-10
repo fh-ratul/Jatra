@@ -94,3 +94,17 @@ export const disruptionLabel = {
   CLOSURE: "Closure",
   STRIKE: "Strike",
 } as const;
+
+export const providerTypeLabel = { TRANSPORT: "Transport", STAY: "Stay", ACTIVITY: "Activity" } as const;
+
+export const providerTypeHint = {
+  TRANSPORT: "Buses, CNGs, cars and boats between places",
+  STAY: "Hotels, cottages and resorts",
+  ACTIVITY: "Boat rides, guides and tours at a place",
+} as const;
+
+/** "+8801711000101" → "01711-000101", the way people write it here. Other input is returned as is. */
+export function formatBdPhone(e164: string): string {
+  const match = /^\+880(1\d{3})(\d{6})$/.exec(e164);
+  return match ? `0${match[1]}-${match[2]}` : e164;
+}

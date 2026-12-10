@@ -32,6 +32,7 @@ export const config = {
     "/prices/:path*",
     "/notifications/:path*",
     "/admin/:path*",
+    "/operator/:path*",
     "/sign-in",
     "/sign-up",
   ],

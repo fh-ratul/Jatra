@@ -11,6 +11,8 @@ export type VoteValue = "APPROVE" | "REJECT";
 export type SplitType = "EQUAL" | "CUSTOM";
 export type PriceCategory = "TRANSPORT" | "FOOD" | "LODGING" | "ACTIVITY" | "OTHER";
 export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT" | "PROVIDER";
+export type ProviderType = "TRANSPORT" | "STAY" | "ACTIVITY";
+export type ProviderStatus = "PENDING" | "APPROVED" | "SUSPENDED";
 
 export type Person = { id: string; name: string; email: string };
 export type CurrentUser = Person & { role: UserRole };
@@ -142,3 +144,20 @@ export type MeView = {
   user: CurrentUser;
   notifications: { items: NotificationView[]; unreadCount: number };
 };
+
+export type ProviderView = {
+  id: string;
+  name: string;
+  type: ProviderType;
+  phone: string;
+  area: string;
+  description: string | null;
+  status: ProviderStatus;
+  /** The admin's reason when suspended. */
+  statusNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+};
+
+/** A provider in the admin review list, with who runs it. */
+export type AdminProviderView = ProviderView & { owner: Person };

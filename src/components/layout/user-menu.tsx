@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, LogOut, ShieldAlert } from "lucide-react";
+import { Bell, LogOut, ShieldAlert, Store } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -49,6 +49,9 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/notifications" />}>
           <Bell /> Notifications
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/operator" />}>
+          <Store /> For operators
         </DropdownMenuItem>
         {user.role === "ADMIN" ? (
           <DropdownMenuItem render={<Link href="/admin/disruptions" />}>
