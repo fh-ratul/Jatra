@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BellOff, CalendarClock, CloudRain, HandCoins, Receipt, UserPlus } from "lucide-react";
+import { Bell, BellOff, CalendarClock, CloudRain, HandCoins, Receipt, Store, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ const typeIcon: Record<NotificationType, typeof CloudRain> = {
   MEMBER: UserPlus,
   EXPENSE: Receipt,
   SETTLEMENT: HandCoins,
+  PROVIDER: Store,
 };
 
 export function NotificationList({ initial, now }: { initial: NotificationView[]; now: string }) {
@@ -77,7 +78,8 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
       ) : (
         <ul className="divide-y">
           {shown.map((n) => {
-            const Icon = typeIcon[n.type];
+            // A type the API added after this build still renders, with a plain bell.
+            const Icon = typeIcon[n.type] ?? Bell;
             return (
               <li key={n.id} className={cn("flex items-start gap-3 px-4 py-3", !n.read && "bg-secondary/40")}>
                 <span

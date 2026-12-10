@@ -10,7 +10,7 @@ export type ProposalStatus = "OPEN" | "APPLIED" | "REJECTED";
 export type VoteValue = "APPROVE" | "REJECT";
 export type SplitType = "EQUAL" | "CUSTOM";
 export type PriceCategory = "TRANSPORT" | "FOOD" | "LODGING" | "ACTIVITY" | "OTHER";
-export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT";
+export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT" | "PROVIDER";
 
 export type Person = { id: string; name: string; email: string };
 export type CurrentUser = Person & { role: UserRole };
