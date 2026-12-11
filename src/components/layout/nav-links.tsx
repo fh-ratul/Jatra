@@ -9,7 +9,12 @@ export function StaticNavLinks({ isAdmin, pathname = "" }: { isAdmin: boolean; p
   const links = [
     { href: "/dashboard", label: "Trips", match: ["/dashboard", "/trips", "/join"] },
     { href: "/prices", label: "Fair prices", match: ["/prices"] },
-    ...(isAdmin ? [{ href: "/admin/disruptions", label: "Disruptions", match: ["/admin"] }] : []),
+    ...(isAdmin
+      ? [
+          { href: "/admin/providers", label: "Operators", match: ["/admin/providers"] },
+          { href: "/admin/disruptions", label: "Disruptions", match: ["/admin/disruptions"] },
+        ]
+      : []),
   ];
   return (
     <nav className="flex items-center gap-1 overflow-x-auto">
