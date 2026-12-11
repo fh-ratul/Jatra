@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { story } from "@/content/site";
 import { cn } from "@/lib/utils";
+import poster from "@/assets/story/valley-poster.jpg";
 import { StoryPanel } from "./story-panel";
 import { StoryRail } from "./story-rail";
 import { CHAPTER_COUNT, SVH_PER_CHAPTER, chapterAnchor, storyPosition, type ProgressCell } from "./timeline";
@@ -37,7 +39,10 @@ const hasWebGL = () => {
 };
 const useWebGL = () => useSyncExternalStore(() => () => {}, hasWebGL, () => false);
 
-/** The 3D valley, mounted once fonts are in (its boards draw text) and paused while off screen. */
+/**
+ * The 3D valley, mounted once fonts are in (its boards draw text) and paused while off screen. The
+ * poster (a capture of the opening shot) shows while it loads and stays put without WebGL.
+ */
 function Scene({ progress, sectionRef }: { progress: RefObject<ProgressCell>; sectionRef: RefObject<HTMLElement | null> }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const low = useMedia("(max-width: 767px)");
@@ -64,6 +69,7 @@ function Scene({ progress, sectionRef }: { progress: RefObject<ProgressCell>; se
 
   return (
     <div aria-hidden="true" className="absolute inset-0 bg-[#eadfc4]">
+      <Image src={poster} alt="" fill sizes="100vw" placeholder="blur" loading="eager" fetchPriority="high" className="object-cover" />
       {webgl && fontsReady && (
         <div className={cn("absolute inset-0 transition-opacity duration-1000 ease-out-soft", ready ? "opacity-100" : "opacity-0")}>
           <ValleyCanvas progress={progress} reduced={reduced} low={low} paused={!onScreen} onReady={() => setReady(true)} />

@@ -6,6 +6,13 @@ import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
 import { cameraPath } from "./world-data";
 
+/**
+ * Vertical field of view for a frame shape. Chapters are framed for a wide desktop shot; tall phone
+ * frames widen the lens (up to a limit) so boards near the edges stay in view.
+ */
+const fovFor = (aspect: number) =>
+  THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(36)) / aspect)), 40, 62);
+
 const toVectors = (list: readonly (readonly number[])[]) => list.map(([x, y, z]) => new THREE.Vector3(x, y, z));
 
 /** Index along the camera path (fractional) for a story position `t`. */
@@ -30,7 +37,14 @@ export function CameraRig() {
     [],
   );
   const target = useMemo(() => new THREE.Vector3(), []);
-  useFrame(({ camera }) => {
+  useFrame(({ camera, size }) => {
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const fov = fovFor(size.width / size.height);
+      if (camera.fov !== fov) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+    }
     const u = pathIndex(clock.t) / (cameraPath.positions.length - 1);
     positions.getPoint(u, camera.position);
     targets.getPoint(u, target);

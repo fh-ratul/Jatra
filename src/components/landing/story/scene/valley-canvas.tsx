@@ -58,7 +58,7 @@ export default function ValleyCanvas({ progress, reduced, low, paused, onReady }
       flat
       dpr={low ? 1 : [1, 1.5]}
       gl={{ antialias: !low, powerPreference: "high-performance" }}
-      camera={{ fov: low ? 50 : 40, near: 0.5, far: 1400, position: [0, 26, 152] }}
+      camera={{ fov: 40, near: 0.5, far: 1400, position: [0, 26, 152] }}
       frameloop={paused ? "never" : "always"}
       aria-hidden="true"
     >
