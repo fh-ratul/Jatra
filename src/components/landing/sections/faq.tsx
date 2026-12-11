@@ -27,6 +27,7 @@ export function Faq() {
             </>
           }
           description={faq.description}
+          className="lg:sticky lg:top-28 lg:self-start"
         />
 
         <ul className="divide-y divide-border border-y border-border">
@@ -41,9 +42,14 @@ export function Faq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-a-${i}`}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="group/q flex w-full items-center justify-between gap-6 py-6 text-left font-display text-lg text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-xl"
+                    className="group/q flex w-full items-center justify-between gap-6 py-6 text-left font-display text-xl text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:text-2xl"
                   >
-                    {item.q}
+                    <span className="flex items-baseline gap-5">
+                      <span aria-hidden="true" className="font-mono text-xs text-muted-foreground">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {item.q}
+                    </span>
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -68,7 +74,7 @@ export function Faq() {
                   <div className="overflow-hidden">
                     <p
                       className={cn(
-                        "max-w-2xl pr-12 pb-6 text-base text-pretty text-muted-foreground transition-opacity duration-300 ease-out-soft motion-reduce:transition-none",
+                        "max-w-2xl pr-12 pb-6 pl-9 text-base text-pretty text-muted-foreground transition-opacity duration-300 ease-out-soft motion-reduce:transition-none",
                         isOpen ? "opacity-100" : "opacity-0",
                       )}
                     >

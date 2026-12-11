@@ -3,7 +3,7 @@ import { ghatSteps, house, lamp, paving, pavilion, portal, stall, teaTable, temp
 import { movePieces, type Piece } from "./geometry";
 import {
   BAZAAR, GHAT, HERO_BOAT, MARKET, RAIL, SQUARE, TEAHOUSE, TEMPLE, TOWN, VIADUCT, WATER_Y,
-  creek, ground, groundHeight, inSightLine, nearest, river, riverAt, rng,
+  cameraPath, creek, ground, groundHeight, inSightLine, nearest, river, riverAt, rng,
 } from "./layout";
 import { betelPalm, bush, friendColours, haystack, palm, person, rock, roundTree, skinTones, tallTree, townColours } from "./nature";
 import { countryBoat, friendsBoat, heroBoat, marketBoat } from "./vehicles";
@@ -35,6 +35,10 @@ function onStreet(x: number, z: number) {
   if (Math.abs(z - SQUARE.z) < 5.5 && x > SQUARE.x) return true;
   return false;
 }
+
+/** Big shapes right beside the opening camera read as blobs, not as haystacks. */
+const [openX, , openZ] = cameraPath.positions[0];
+const awayFromOpening = (x: number, z: number) => Math.hypot(x - openX, z - openZ) > 60;
 
 export function populate(low: boolean): World {
   const placed: Placed[] = [];
@@ -184,7 +188,11 @@ export function populate(low: boolean): World {
       const a = r() * Math.PI * 2;
       const x = cx + Math.cos(a) * (size + 5);
       const z = cz + Math.sin(a) * (size + 5);
-      if (clear(x, z)) put(placed, haystack(r), x, groundHeight(x, z), z);
+      if (!clear(x, z)) continue;
+      // Built either way, so the random sequence (and the rest of the world) stays the same.
+      const stack = haystack(r);
+      if (awayFromOpening(x, z)) put(placed, stack, x, groundHeight(x, z), z);
+      else stack.forEach((p) => p.geo.dispose());
     }
   }
 
@@ -237,7 +245,9 @@ export function populate(low: boolean): World {
     const z = -180 + r() * 380;
     const gr = ground(x, z);
     if (gr.field < 0.8 || !clear(x, z, 1.2)) continue;
-    put(placed, haystack(r), x, gr.height, z);
+    const stack = haystack(r);
+    if (awayFromOpening(x, z)) put(placed, stack, x, gr.height, z);
+    else stack.forEach((p) => p.geo.dispose());
     n++;
   }
 

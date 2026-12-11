@@ -1,87 +1,67 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
-import { MapPin, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Highlight } from "@/components/landing/ui/highlight";
 import { SectionHeading } from "@/components/landing/ui/section-heading";
 import { destinations } from "@/content/site";
 import { photos } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
-type Place = (typeof destinations.rows)[number][number];
-
-/** Each half of a row repeats its photos so one half is always wider than the screen (seamless loop). */
-const SETS_PER_HALF = 3;
-
-function PhotoCard({ place, decorative }: { place: Place; decorative?: boolean }) {
-  const photo = photos[place.photo];
-  return (
-    <figure className="group/card relative aspect-[4/3] w-[280px] shrink-0 overflow-hidden rounded-2xl bg-card md:w-[400px]">
-      <Image
-        src={photo.src}
-        alt={decorative ? "" : photo.alt}
-        fill
-        placeholder="blur"
-        sizes="(min-width: 768px) 400px, 280px"
-        className="object-cover transition-transform duration-700 ease-out-soft group-hover/card:scale-105"
-      />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/70 to-transparent" />
-      <figcaption className="absolute inset-x-0 bottom-0 p-5">
-        <p className="font-display text-2xl text-white">{place.name}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-white/80">
-          <MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.75} /> {place.note}
-        </p>
-      </figcaption>
-    </figure>
-  );
-}
-
-function Row({ places, reverse, paused }: { places: readonly Place[]; reverse?: boolean; paused: boolean }) {
-  const half = (copy: number) =>
-    Array.from({ length: SETS_PER_HALF }, (_, set) =>
-      places.map((place) => {
-        // Only the very first set is read out; every repeat is decoration for the loop.
-        const decorative = copy > 0 || set > 0;
-        return (
-          <li key={`${set}-${place.name}`} aria-hidden={decorative || undefined} className={cn(decorative && "motion-reduce:hidden")}>
-            <PhotoCard place={place} decorative={decorative} />
-          </li>
-        );
-      }),
-    );
-
-  return (
-    <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
-      <div
-        className={cn(
-          "flex w-max animate-marquee group-hover/rows:[animation-play-state:paused] motion-reduce:mx-auto motion-reduce:animate-none",
-          reverse && "[animation-direction:reverse]",
-          paused && "[animation-play-state:paused]",
-        )}
-        style={{ "--marquee-duration": "110s" } as CSSProperties}
-      >
-        {/* Trailing padding equals the gap, so moving by exactly half lands on the same frame. */}
-        <ul className="flex gap-5 pr-5 motion-reduce:px-6 md:motion-reduce:px-10">{half(0)}</ul>
-        <ul aria-hidden="true" className="flex gap-5 pr-5 motion-reduce:hidden">
-          {half(1)}
-        </ul>
-      </div>
-    </div>
-  );
-}
+const { places } = destinations;
 
 /**
- * Pattern 11. Two rows of destination photos sliding in opposite directions (pure CSS), edges
- * faded. Hovering pauses them, and a button stops them for keyboard and touch users.
- * Reduced motion: still rows of the six photos that scroll sideways by hand.
+ * An editorial index of places. On wide screens one large photo stays in view and crossfades to
+ * whichever place is being read: the row nearest the middle of the screen, or the one under the
+ * pointer. On phones every row carries its own photo.
  */
 export function Destinations() {
-  const [paused, setPaused] = useState(false);
+  const [active, setActive] = useState(0);
+  const rows = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    // The row nearest the middle of the screen is the one being read. Measured on scroll rather
+    // than with an IntersectionObserver so a jump (an anchor link, a fling) never leaves it stale.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const middle = window.innerHeight / 2;
+      let best = 0;
+      let bestDistance = Infinity;
+      rows.current.forEach((row, i) => {
+        if (!row) return;
+        const box = row.getBoundingClientRect();
+        const distance = Math.abs(box.top + box.height / 2 - middle);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = i;
+        }
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const listen = () => {
+      window.removeEventListener("scroll", onScroll);
+      if (wide.matches) {
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+    };
+    listen();
+    wide.addEventListener("change", listen);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      wide.removeEventListener("change", listen);
+    };
+  }, []);
 
   return (
-    <section id="destinations" aria-labelledby="destinations-heading" className="relative py-24 md:py-32">
-      <div className="landing-container flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <section id="destinations" aria-labelledby="destinations-heading" className="relative py-24 md:py-36">
+      <div className="landing-container">
         <SectionHeading
           id="destinations-heading"
           eyebrow={destinations.eyebrow}
@@ -92,20 +72,69 @@ export function Destinations() {
           }
           description={destinations.description}
         />
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-label={paused ? destinations.play : destinations.pause}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground backdrop-blur-xl transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:hidden"
-        >
-          {paused ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
-        </button>
-      </div>
 
-      <div className="group/rows mt-12 flex flex-col gap-5 md:mt-16">
-        {destinations.rows.map((places, i) => (
-          <Row key={i} places={places} reverse={i % 2 === 1} paused={paused} />
-        ))}
+        <div className="mt-14 grid gap-16 md:mt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-20">
+          <div className="relative hidden lg:block">
+            <figure className="sticky top-28 h-[min(calc(100svh-9rem),46rem)] overflow-hidden rounded-[1.75rem] bg-card">
+              {places.map((place, i) => {
+                const photo = photos[place.photo];
+                return (
+                  <Image
+                    key={place.name}
+                    src={photo.src}
+                    alt={i === active ? photo.alt : ""}
+                    aria-hidden={i !== active || undefined}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 1024px) 45vw, 1px"
+                    className={cn(
+                      "object-cover transition-[opacity,transform] duration-700 ease-out-soft motion-reduce:transition-none",
+                      i === active ? "scale-100 opacity-100" : "scale-[1.04] opacity-0",
+                    )}
+                  />
+                );
+              })}
+              <figcaption className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-background/90 py-2 pr-4 pl-3 text-sm backdrop-blur-xl">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                <span className="font-medium text-foreground">{places[active].name}</span>
+                <span className="text-muted-foreground">{places[active].region}</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <ol className="reveal flex flex-col border-t border-border">
+            {places.map((place, i) => {
+              const photo = photos[place.photo];
+              return (
+                <li
+                  key={place.name}
+                  ref={(el) => {
+                    rows.current[i] = el;
+                  }}
+                  onPointerEnter={() => setActive(i)}
+                  className={cn(
+                    "flex flex-col gap-5 border-b border-border py-8 lg:py-12",
+                    "lg:transition-opacity lg:duration-500 lg:ease-out-soft",
+                    i === active ? "lg:opacity-100" : "lg:opacity-45",
+                  )}
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-card lg:hidden">
+                    <Image src={photo.src} alt={photo.alt} fill placeholder="blur" sizes="(min-width: 1024px) 1px, 92vw" className="object-cover" />
+                  </div>
+                  <div className="flex items-baseline justify-between gap-6">
+                    <h3 className="font-display text-4xl leading-none text-foreground md:text-5xl">{place.name}</h3>
+                    <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <p className="max-w-md text-base text-pretty text-muted-foreground">{place.note}</p>
+                  <p className="flex items-center gap-3 text-sm text-muted-foreground">
+                    <span className="rounded-full border border-border px-3 py-1 text-foreground">{place.kind}</span>
+                    {place.region}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   );

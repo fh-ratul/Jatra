@@ -91,21 +91,14 @@ export const story = {
 export const destinations = {
   eyebrow: "Where groups go",
   title: { lead: "Made for weekends like", highlight: "these" },
-  description: "Hill tracts, tea country and the longest beach. Plan any of them together.",
-  pause: "Pause the photos",
-  play: "Play the photos",
-  /** `photo` is a key of `photos` in src/lib/covers.ts. Two rows, sliding in opposite directions. */
-  rows: [
-    [
-      { photo: "sylhetTea", name: "Sylhet tea gardens", note: "Malnichhara, Lakkatura" },
-      { photo: "coxsBoat", name: "Cox's Bazar", note: "Marine Drive, Himchari" },
-      { photo: "sajekSunset", name: "Sajek Valley", note: "Rangamati hill tracts" },
-    ],
-    [
-      { photo: "jaintapur", name: "Jaintapur", note: "Lalakhal, Shapla Bil" },
-      { photo: "srimangal", name: "Srimangal", note: "Forest railway and tea estates" },
-      { photo: "sajekMist", name: "Sajek at dawn", note: "Clouds over the hills" },
-    ],
+  description: "Tea country, hill tracts and the longest beach. Plan any of them together.",
+  /** `photo` is a key of `photos` in src/lib/covers.ts. */
+  places: [
+    { photo: "sylhetTea", name: "Sylhet tea gardens", region: "Sylhet", kind: "Tea country", note: "Malnichhara and Lakkatura, estates you can walk from the city" },
+    { photo: "srimangal", name: "Srimangal", region: "Moulvibazar", kind: "Tea country", note: "The forest railway through Lawachara and rows of tea on every hill" },
+    { photo: "jaintapur", name: "Jaintapur", region: "Sylhet", kind: "Rivers and haors", note: "Lalakhal's green water and the lilies of Shapla Bil" },
+    { photo: "sajekSunset", name: "Sajek Valley", region: "Rangamati", kind: "Hill tracts", note: "Cottages on the ridge, and clouds below them at dawn" },
+    { photo: "coxsBoat", name: "Cox's Bazar", region: "Chattogram", kind: "Sea", note: "Marine Drive to Himchari along the longest beach" },
   ],
 } as const;
 
@@ -142,8 +135,14 @@ export const faq = {
 } as const;
 
 export const finalCta = {
-  title: "Where is the group going next?",
-  action: { label: "Start a trip", href: "/sign-up" },
+  eyebrow: "Day one, again",
+  title: { lead: "Where is the group", highlight: "going next?" },
+  description: "Make the trip, send the code, and plan it together from the first boat to the last payment.",
+  actions: [
+    { label: "Start a trip", href: "/sign-up", variant: "primary" },
+    { label: "Check a fair price", href: "/prices", variant: "outline" },
+  ],
+  image: "A river at sunrise with a patched sail, a viaduct and a temple town in the hills",
 } as const;
 
 export const footer = {
