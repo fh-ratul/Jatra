@@ -158,3 +158,27 @@ export function formatDhakaDateTime(iso: string): string {
   const date = new Date(iso);
   return `${dhakaDay.format(date).replace(",", "")} · ${formatTime(dhakaClock.format(date))}`;
 }
+
+const dhakaDateKey = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Dhaka" });
+
+/** The Dhaka calendar date of an instant, "YYYY-MM-DD" (default: now). */
+export function dhakaDate(instant: Date | string = new Date()): string {
+  return dhakaDateKey.format(new Date(instant));
+}
+
+/** "YYYY-MM-DD" plus whole days. */
+export function addDaysToDate(date: string, days: number): string {
+  const d = parseDay(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** An instant's Dhaka clock time: "7:30 am". */
+export function formatDhakaTime(iso: string): string {
+  return formatTime(dhakaClock.format(new Date(iso)));
+}
+
+/** Weekday (0 = Sunday) of a "YYYY-MM-DD" calendar date. */
+export function weekdayOf(date: string): number {
+  return parseDay(date).getUTCDay();
+}
