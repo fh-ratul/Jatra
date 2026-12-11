@@ -1,145 +1,195 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
-import {
-  CHANNEL_HALF_WIDTH,
-  LALAKHAL,
-  RATARGUL,
-  RIVER_HALF_WIDTH,
-  STOP_INDICES,
-  TERRAIN,
-  WATER_LEVEL,
-  channelCurve,
-  colors,
-  distanceToRoute,
-  rng,
-  routeCurve,
-  routeLitByChapter,
-  routePoint,
-  riverZ,
-  terrainHeight,
-  waterDepth,
-} from "./world-data";
+import { TERRAIN, TOWN, WATER_Y, creek, ground, groundHeight, noise, river, townMask } from "./world/layout";
 
-const ground = {
-  valley: new THREE.Color("#93c27c"),
-  tea: new THREE.Color("#5e9b57"),
-  hill: new THREE.Color("#6da669"),
-  high: new THREE.Color("#86a77e"),
-  bank: new THREE.Color("#cdbf9e"),
-  bed: new THREE.Color("#6b9384"),
-  verge: new THREE.Color("#b8c48c"),
+const linear = (hex: string) => new THREE.Color(hex);
+
+const tones = {
+  grass: linear("#a8c66a"),
+  grass2: linear("#93b95b"),
+  hill: linear("#7fac57"),
+  high: linear("#6f9e50"),
+  far: linear("#a3b9a3"),
+  peak: linear("#cdd6c3"),
+  bank: linear("#ddc99c"),
+  bed: linear("#5d9a8a"),
+  town: linear("#d7cda9"),
 };
 
-function groundColor(x: number, z: number, h: number, out: THREE.Color, jitter: number) {
-  const water = waterDepth(x, z);
-  if (water > 0.4) return out.copy(ground.bed);
-  if (water > -2.5) return out.copy(ground.bank);
-  out.copy(ground.valley);
-  const lift = THREE.MathUtils.smoothstep(h, 1.5, 6);
-  out.lerp(z > -25 ? ground.tea : ground.hill, lift);
-  out.lerp(ground.high, THREE.MathUtils.smoothstep(h, 18, 30));
-  if (distanceToRoute(x, z) < 5) out.lerp(ground.verge, 0.5);
-  return out.offsetHSL(0, 0, jitter);
-}
-
-/** One low-poly ground mesh: flat along the route, hills either side, carved river and lakes. */
-function Ground() {
-  const { low } = useClock();
-  const geometry = useMemo(() => {
-    const step = low ? 3.2 : 2.2;
-    const width = TERRAIN.maxX - TERRAIN.minX;
-    const depth = TERRAIN.maxZ - TERRAIN.minZ;
-    const g = new THREE.PlaneGeometry(width, depth, Math.round(width / step), Math.round(depth / step));
-    g.rotateX(-Math.PI / 2);
-    g.translate((TERRAIN.minX + TERRAIN.maxX) / 2, 0, (TERRAIN.minZ + TERRAIN.maxZ) / 2);
-    const pos = g.attributes.position as THREE.BufferAttribute;
-    const colorArray = new Float32Array(pos.count * 3);
-    const color = new THREE.Color();
-    const r = rng(21);
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i) + (r() - 0.5) * step * 0.35;
-      const z = pos.getZ(i) + (r() - 0.5) * step * 0.35;
-      const h = terrainHeight(x, z);
-      pos.setXYZ(i, x, h, z);
-      groundColor(x, z, h, color, (r() - 0.5) * 0.035).toArray(colorArray, i * 3);
-    }
-    g.setAttribute("color", new THREE.BufferAttribute(colorArray, 3));
-    g.computeVertexNormals();
-    return g;
-  }, [low]);
-  return (
-    <mesh geometry={geometry}>
-      <meshLambertMaterial vertexColors flatShading />
-    </mesh>
-  );
-}
-
-/** Blue ridges far beyond the valley (the Meghalaya hills seen from Jaflong). */
-function Mountains() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const peaks = useMemo(() => {
-    const r = rng(5);
-    const list: { x: number; z: number; h: number; w: number }[] = [];
-    for (let x = -330; x <= 330; x += 34) {
-      // A gap straight ahead, where the sun rises and sets over the valley.
-      if (Math.abs(x) < 50) continue;
-      list.push({ x: x + r() * 20, z: -330 - r() * 60, h: 30 + r() * 40, w: 60 + r() * 40 });
-    }
-    for (let z = -260; z <= 120; z += 50) {
-      list.push({ x: -250 - r() * 40, z, h: 30 + r() * 30, w: 50 + r() * 30 });
-      list.push({ x: 250 + r() * 40, z, h: 30 + r() * 30, w: 50 + r() * 30 });
-    }
-    return list;
-  }, []);
-  const setRef = (mesh: THREE.InstancedMesh | null) => {
-    ref.current = mesh;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    peaks.forEach((p, i) => {
-      dummy.position.set(p.x, p.h / 2 - 4, p.z);
-      dummy.scale.set(p.w, p.h, p.w * 0.7);
-      dummy.rotation.y = i * 0.7;
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
+/**
+ * Ground colour: tea rows and paddy fields are painted in the shader from world position, so the
+ * mesh can stay coarse. Rows follow the contour (height) on the tea hills; fields are a rotated grid
+ * of plots in five crop colours with pale bunds between them.
+ */
+function terrainMaterial() {
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec2 aMask;\nvarying vec2 vMask;\nvarying vec3 vWorld;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMask = aMask;\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec2 vMask;
+        varying vec3 vWorld;
+        float fieldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 ground = diffuseColor.rgb;
+        if (vMask.y > 0.01) {
+          vec2 p = vec2(vWorld.x * 0.87 + vWorld.z * 0.5, -vWorld.x * 0.5 + vWorld.z * 0.87);
+          vec2 size = vec2(17.0, 11.0);
+          vec2 g = p / size;
+          g.x += fieldHash(vec2(floor(g.y), 3.1)) * 3.0;
+          vec2 cell = floor(g);
+          vec2 f = fract(g);
+          float h = fieldHash(cell);
+          vec3 crop = h < 0.3 ? lin(vec3(0.55, 0.70, 0.33)) : h < 0.55 ? lin(vec3(0.64, 0.76, 0.38)) : h < 0.7 ? lin(vec3(0.79, 0.78, 0.45)) : h < 0.84 ? lin(vec3(0.91, 0.82, 0.45)) : lin(vec3(0.71, 0.74, 0.50));
+          vec2 edge = min(f, 1.0 - f) * size;
+          float bund = 1.0 - smoothstep(0.22, 0.5, min(edge.x, edge.y));
+          crop *= 0.95 + 0.05 * sin(p.y * 3.2);
+          crop = mix(crop, lin(vec3(0.83, 0.80, 0.58)), bund * 0.85);
+          ground = mix(ground, crop, vMask.y);
+        }
+        if (vMask.x > 0.01) {
+          float rows = sin(vWorld.y * 4.4 + sin(vWorld.x * 0.07 + vWorld.z * 0.05) * 1.6);
+          vec3 tea = mix(lin(vec3(0.54, 0.71, 0.34)), lin(vec3(0.31, 0.52, 0.26)), smoothstep(-0.3, 0.5, rows));
+          ground = mix(ground, tea, vMask.x);
+        }
+        diffuseColor.rgb = ground;`,
+      );
   };
-  return (
-    <instancedMesh ref={setRef} args={[undefined, undefined, peaks.length]} frustumCulled={false}>
-      <coneGeometry args={[1, 1, 6]} />
-      <meshLambertMaterial color="#8fb0a6" flatShading />
-    </instancedMesh>
-  );
+  material.customProgramCacheKey = () => "terrain";
+  return material;
 }
+
+/**
+ * Grid lines from `min` to `max`: `step` apart inside [innerMin, innerMax] where the story happens,
+ * widening steadily towards the edges. A tensor grid of these has no cracks between densities.
+ */
+function lines(min: number, max: number, innerMin: number, innerMax: number, step: number) {
+  const out = [innerMin];
+  for (let v = innerMin + step; v < innerMax; v += step) out.push(v);
+  out.push(innerMax);
+  for (let v = innerMax, s = step; v < max; ) {
+    s = Math.min(s * 1.12, step * 5);
+    v = Math.min(max, v + s);
+    out.push(v);
+  }
+  for (let v = innerMin, s = step; v > min; ) {
+    s = Math.min(s * 1.12, step * 5);
+    v = Math.max(min, v - s);
+    out.unshift(v);
+  }
+  return out;
+}
+
+function buildTerrain(step: number) {
+  const xs = lines(TERRAIN.minX, TERRAIN.maxX, -175, 165, step);
+  const zs = lines(TERRAIN.minZ, TERRAIN.maxZ, -205, 150, step);
+  const positions = new Float32Array(xs.length * zs.length * 3);
+  const indices: number[] = [];
+  zs.forEach((z, j) => xs.forEach((x, i) => positions.set([x, 0, z], (j * xs.length + i) * 3)));
+  for (let j = 0; j < zs.length - 1; j++) {
+    for (let i = 0; i < xs.length - 1; i++) {
+      const a = j * xs.length + i;
+      const b = a + xs.length;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  const pos = geo.getAttribute("position");
+  const colors = new Float32Array(pos.count * 3);
+  const masks = new Float32Array(pos.count * 2);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const g = ground(x, z);
+    pos.setY(i, g.height);
+    const n = noise(x * 0.05, z * 0.05) * 0.5 + 0.5;
+    c.copy(tones.grass).lerp(tones.grass2, n);
+    c.lerp(tones.hill, THREE.MathUtils.smoothstep(g.height, 3, 10));
+    c.lerp(tones.high, THREE.MathUtils.smoothstep(g.height, 14, 30) * 0.7);
+    c.lerp(tones.town, townMask(x, z, 4) * 0.75 * (g.height > TOWN.y - 0.5 ? 1 : 0));
+    c.lerp(tones.far, g.far);
+    c.lerp(tones.peak, g.far * THREE.MathUtils.smoothstep(g.height, 70, 110));
+    c.lerp(tones.bank, g.bank);
+    c.lerp(tones.bed, THREE.MathUtils.smoothstep(-g.height, -WATER_Y + 0.2, 1.6));
+    colors.set([c.r, c.g, c.b], i * 3);
+    masks.set([g.tea, g.field * (1 - g.bank)], i * 2);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute("aMask", new THREE.BufferAttribute(masks, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+export function Ground({ low }: { low: boolean }) {
+  const geometry = useMemo(() => buildTerrain(low ? 4.4 : 2.9), [low]);
+  const material = useMemo(() => terrainMaterial(), []);
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+  return <mesh geometry={geometry} material={material} receiveShadow />;
+}
+
+/* ─── Water ────────────────────────────────────────────────────────────────── */
 
 const waterVertex = /* glsl */ `
+  attribute float aDepth;
+  varying vec2 vFlow;
+  varying float vDepth;
   #include <fog_pars_vertex>
-  varying vec3 vWorld;
   void main() {
-    vec4 world = modelMatrix * vec4(position, 1.0);
-    vWorld = world.xyz;
-    vec4 mvPosition = viewMatrix * world;
+    vFlow = uv;
+    vDepth = aDepth;
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }
 `;
 
-/** Flat water with slow moving streaks of light. */
+/** Painted water: a teal body, pale shallows, foam at the shore and short white streaks drifting downstream. */
 const waterFragment = /* glsl */ `
   uniform vec3 uColor;
-  uniform vec3 uLight;
-  uniform float uShade;
+  uniform vec3 uDeep;
   uniform float uTime;
+  uniform float uStreaks;
+  varying vec2 vFlow;
+  varying float vDepth;
   #include <fog_pars_fragment>
-  varying vec3 vWorld;
+  float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
-    float s = sin(vWorld.x * 0.32 + vWorld.z * 0.1 - uTime * 0.8) * sin(vWorld.z * 0.55 - vWorld.x * 0.05 + uTime * 0.45);
-    float streak = smoothstep(0.8, 0.97, s);
-    vec3 col = mix(uColor, uLight, streak * 0.6) * uShade;
+    float shallow = 1.0 - smoothstep(0.0, 2.2, vDepth);
+    vec3 col = mix(uDeep, uColor, 0.55 + 0.45 * shallow);
+    vec2 q = vec2(vFlow.x * 0.16 - uTime * 0.2, vFlow.y * 15.0);
+    vec2 cell = floor(q);
+    vec2 f = fract(q);
+    float h = wHash(cell);
+    float len = 0.18 + 0.3 * fract(h * 7.31);
+    float start = fract(h * 13.7) * (1.0 - len);
+    float streak = step(0.5, h)
+      * smoothstep(start, start + 0.05, f.x)
+      * (1.0 - smoothstep(start + len - 0.05, start + len, f.x))
+      * (1.0 - smoothstep(0.03, 0.07, abs(f.y - 0.5 + sin(f.x * 3.0 + h * 6.0) * 0.08)));
+    col = mix(col, vec3(1.0), streak * 0.55 * uStreaks);
+    float foam = 1.0 - smoothstep(0.05, 0.5, vDepth);
+    col = mix(col, vec3(1.0), foam * 0.55);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -147,8 +197,51 @@ const waterFragment = /* glsl */ `
   }
 `;
 
-function useWaterMaterial(color: string) {
+type Path = typeof river;
+
+/** A ribbon of water along a path, a little wider than its banks; `uv.x` is metres downstream. */
+function ribbon(path: Path, margin: number, across: number) {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const depths: number[] = [];
+  const indices: number[] = [];
+  const { points, lengths } = path;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[Math.min(points.length - 1, i + 1)];
+    const tx = b.x - a.x;
+    const tz = b.z - a.z;
+    const len = Math.hypot(tx, tz) || 1;
+    const nx = tz / len;
+    const nz = -tx / len;
+    const hw = path.halfWidth(i / (points.length - 1)) + margin;
+    for (let j = 0; j <= across; j++) {
+      const s = (j / across) * 2 - 1;
+      const x = points[i].x + nx * hw * s;
+      const z = points[i].z + nz * hw * s;
+      positions.push(x, WATER_Y, z);
+      uvs.push(lengths[i], j / across);
+      depths.push(Math.max(0, WATER_Y - groundHeight(x, z)));
+    }
+  }
+  for (let i = 0; i < points.length - 1; i++) {
+    for (let j = 0; j < across; j++) {
+      const a = i * (across + 1) + j;
+      const b = a + across + 1;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute("aDepth", new THREE.Float32BufferAttribute(depths, 1));
+  geo.setIndex(indices);
+  return geo;
+}
+
+export function Water() {
   const clock = useClock();
+  const { river: riverGeo, creek: creekGeo } = useMemo(() => ({ river: ribbon(river, 4, 10), creek: ribbon(creek, 2.5, 3) }), []);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -157,207 +250,30 @@ function useWaterMaterial(color: string) {
         fog: true,
         uniforms: THREE.UniformsUtils.merge([
           THREE.UniformsLib.fog,
-          { uColor: { value: new THREE.Color(color) }, uLight: { value: new THREE.Color("#ecfbf6") }, uShade: { value: 1 }, uTime: { value: 0 } },
+          { uColor: { value: new THREE.Color() }, uDeep: { value: new THREE.Color() }, uTime: { value: 0 }, uStreaks: { value: 1 } },
         ]),
       }),
-    [color],
-  );
-  useFrame(() => {
-    material.uniforms.uTime.value = clock.time;
-    material.uniforms.uShade.value = 1 - 0.5 * clock.mood.dusk - 0.25 * clock.mood.rain;
-  });
-  return material;
-}
-
-/** A flat strip along a list of centre points, `half` wide either side, lying at height `y`. */
-function stripGeometry(points: THREE.Vector3[], half: number, y: (p: THREE.Vector3) => number) {
-  const positions: number[] = [];
-  const index: number[] = [];
-  const side = new THREE.Vector3();
-  points.forEach((p, i) => {
-    const next = points[Math.min(i + 1, points.length - 1)];
-    const prev = points[Math.max(i - 1, 0)];
-    side.set(next.z - prev.z, 0, -(next.x - prev.x)).normalize().multiplyScalar(half);
-    positions.push(p.x + side.x, y(p), p.z + side.z, p.x - side.x, y(p), p.z - side.z);
-    if (i > 0) {
-      const a = (i - 1) * 2;
-      index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-  });
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
-}
-
-function Water() {
-  const river = useWaterMaterial(colors.river);
-  const lake = useWaterMaterial(colors.lalakhal);
-  const swamp = useWaterMaterial(colors.swamp);
-  const riverGeometry = useMemo(() => {
-    const points: THREE.Vector3[] = [];
-    for (let x = TERRAIN.minX; x <= TERRAIN.maxX; x += 3) points.push(new THREE.Vector3(x, 0, riverZ(x)));
-    return stripGeometry(points, RIVER_HALF_WIDTH + 2, () => WATER_LEVEL);
-  }, []);
-  const channelGeometry = useMemo(
-    () => stripGeometry(channelCurve.getSpacedPoints(40), CHANNEL_HALF_WIDTH + 0.6, () => WATER_LEVEL + 0.02),
     [],
   );
-  return (
-    <>
-      <mesh geometry={riverGeometry} material={river} />
-      <mesh geometry={channelGeometry} material={river} />
-      <mesh material={lake} position={[LALAKHAL.x, WATER_LEVEL, LALAKHAL.z]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[LALAKHAL.r + 2.5, 40]} />
-      </mesh>
-      <mesh material={swamp} position={[RATARGUL.x, WATER_LEVEL, RATARGUL.z]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[RATARGUL.r + 2.5, 40]} />
-      </mesh>
-    </>
+  useEffect(
+    () => () => {
+      riverGeo.dispose();
+      creekGeo.dispose();
+      material.dispose();
+    },
+    [riverGeo, creekGeo, material],
   );
-}
-
-/** The sandy road, following the ground, broken where the route crosses water by boat. */
-function Road() {
-  const geometry = useMemo(() => {
-    const samples = routeCurve.getSpacedPoints(700);
-    const positions: number[] = [];
-    const index: number[] = [];
-    const side = new THREE.Vector3();
-    let prevDry = false;
-    samples.forEach((p, i) => {
-      const next = samples[Math.min(i + 1, samples.length - 1)];
-      const prev = samples[Math.max(i - 1, 0)];
-      side.set(next.z - prev.z, 0, -(next.x - prev.x)).normalize().multiplyScalar(1.7);
-      const dry = waterDepth(p.x, p.z) < -1;
-      const l = [p.x + side.x, p.z + side.z];
-      const r = [p.x - side.x, p.z - side.z];
-      positions.push(l[0], terrainHeight(l[0], l[1]) + 0.08, l[1], r[0], terrainHeight(r[0], r[1]) + 0.08, r[1]);
-      if (i > 0 && dry && prevDry) {
-        const a = (i - 1) * 2;
-        index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-      prevDry = dry;
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    g.setIndex(index);
-    g.computeVertexNormals();
-    return g;
-  }, []);
-  return (
-    <mesh geometry={geometry}>
-      <meshLambertMaterial color={colors.road} polygonOffset polygonOffsetFactor={-2} />
-    </mesh>
-  );
-}
-
-const DOT_SPACING = 1.3;
-
-/**
- * Jatra's signature dotted route, drawn along the road for the whole trip. Dots light up in deep tea
- * as the story passes them (marigold at dusk); the rest stay a quiet sand colour.
- */
-function RouteDots() {
-  const clock = useClock();
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const { shares, matrices } = useMemo(() => {
-    const count = Math.floor(routeCurve.getLength() / DOT_SPACING);
-    const dummy = new THREE.Object3D();
-    const matrices: THREE.Matrix4[] = [];
-    const shares: number[] = [];
-    for (let i = 0; i <= count; i++) {
-      const u = i / count;
-      const p = routeCurve.getPointAt(u);
-      dummy.position.set(p.x, Math.max(terrainHeight(p.x, p.z), WATER_LEVEL) + 0.16, p.z);
-      dummy.updateMatrix();
-      matrices.push(dummy.matrix.clone());
-      shares.push(u);
-    }
-    return { shares, matrices };
-  }, []);
-  const lit = useMemo(() => new THREE.Color(), []);
-  const unlit = useMemo(() => new THREE.Color("#c4b27f"), []);
-  const dusk = useMemo(() => new THREE.Color(colors.marigold), []);
-  const tea = useMemo(() => new THREE.Color(colors.tea), []);
-  const state = useRef({ litUntil: -1, dusk: -1 });
-
-  const setRef = (mesh: THREE.InstancedMesh | null) => {
-    ref.current = mesh;
-    if (!mesh) return;
-    matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.instanceMatrix.needsUpdate = true;
-  };
-
   useFrame(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    const t = clock.t;
-    const i = Math.min(Math.floor(t), routeLitByChapter.length - 2);
-    const share = THREE.MathUtils.lerp(routeLitByChapter[i], routeLitByChapter[i + 1], THREE.MathUtils.clamp(t - i, 0, 1));
-    const litUntil = Math.round(share * 400) / 400;
-    const duskLevel = Math.round(clock.mood.dusk * 20) / 20;
-    if (litUntil === state.current.litUntil && duskLevel === state.current.dusk) return;
-    state.current = { litUntil, dusk: duskLevel };
-    lit.copy(tea).lerp(dusk, duskLevel);
-    shares.forEach((u, k) => mesh.setColorAt(k, u <= litUntil ? lit : unlit));
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  });
-
-  return (
-    <instancedMesh ref={setRef} args={[undefined, undefined, shares.length]} frustumCulled={false}>
-      <cylinderGeometry args={[0.26, 0.26, 0.1, 10]} />
-      <meshBasicMaterial />
-    </instancedMesh>
-  );
-}
-
-/** Ringed stop markers at the trip's stops; the ghat's turns marigold while it is affected by rain. */
-function StopMarkers() {
-  const clock = useClock();
-  const ghatRing = useRef<THREE.MeshBasicMaterial>(null);
-  const stops = useMemo(
-    () => [0, ...STOP_INDICES.signposts, STOP_INDICES.ghat, STOP_INDICES.stall, STOP_INDICES.lalakhal, STOP_INDICES.ratargul].map(routePoint),
-    [],
-  );
-  const tea = useMemo(() => new THREE.Color(colors.tea), []);
-  const marigold = useMemo(() => new THREE.Color(colors.marigold), []);
-  useFrame(() => {
-    const affected = THREE.MathUtils.smoothstep(clock.t, 1.5, 1.9) * (1 - THREE.MathUtils.smoothstep(clock.t, 3.2, 3.6));
-    ghatRing.current?.color.copy(tea).lerp(marigold, affected);
+    const u = material.uniforms;
+    (u.uColor.value as THREE.Color).copy(clock.mood.water).offsetHSL(0, -0.05, 0.12);
+    (u.uDeep.value as THREE.Color).copy(clock.mood.water).offsetHSL(0.01, 0.05, -0.08);
+    u.uTime.value = clock.time;
+    u.uStreaks.value = 1 - clock.mood.rain * 0.6;
   });
   return (
     <>
-      {stops.map((p, i) => {
-        const y = Math.max(terrainHeight(p.x, p.z), WATER_LEVEL) + 0.2;
-        const isGhat = i === 1 + STOP_INDICES.signposts.length;
-        return (
-          <group key={i} position={[p.x, y, p.z]}>
-            <mesh>
-              <cylinderGeometry args={[1.05, 1.05, 0.16, 20]} />
-              {isGhat ? <meshBasicMaterial ref={ghatRing} color={colors.tea} /> : <meshBasicMaterial color={colors.tea} />}
-            </mesh>
-            <mesh position-y={0.04}>
-              <cylinderGeometry args={[0.62, 0.62, 0.16, 20]} />
-              <meshBasicMaterial color={i === 0 ? colors.tea : colors.paper} />
-            </mesh>
-          </group>
-        );
-      })}
-    </>
-  );
-}
-
-export function Terrain() {
-  return (
-    <>
-      <Ground />
-      <Mountains />
-      <Water />
-      <Road />
-      <RouteDots />
-      <StopMarkers />
+      <mesh geometry={riverGeo} material={material} />
+      <mesh geometry={creekGeo} material={material} />
     </>
   );
 }

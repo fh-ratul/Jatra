@@ -4,13 +4,13 @@ import { createContext, useContext, type ReactNode, type RefObject } from "react
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { CHAPTER_COUNT, storyPosition, type ProgressCell } from "../timeline";
-import { moods, type Mood } from "./world-data";
+import { moods, type Mood } from "./world/layout";
 
 type ColorKey = { [K in keyof Mood]: Mood[K] extends string ? K : never }[keyof Mood];
 type NumberKey = { [K in keyof Mood]: Mood[K] extends number ? K : never }[keyof Mood];
 
-const colorKeys = ["skyTop", "skyHorizon", "sun", "fog", "hemiSky", "hemiGround", "light", "cloud"] as const satisfies readonly ColorKey[];
-const numberKeys = ["sunSize", "rays", "fogNear", "fogFar", "hemi", "lightIntensity", "rain", "mist", "dusk"] as const satisfies readonly NumberKey[];
+const colorKeys = ["skyTop", "skyHorizon", "sun", "fog", "hemiSky", "hemiGround", "light", "cloud", "water"] as const satisfies readonly ColorKey[];
+const numberKeys = ["sunSize", "rays", "fogNear", "fogFar", "hemi", "lightIntensity", "rain", "dusk"] as const satisfies readonly NumberKey[];
 
 export type LiveMood = Record<(typeof colorKeys)[number], THREE.Color> &
   Record<(typeof numberKeys)[number], number> & { sunDir: THREE.Vector3 };
@@ -24,7 +24,7 @@ export type StoryClock = {
   /** Seconds of ambient animation; frozen when reduced motion is on. */
   time: number;
   reduced: boolean;
-  /** Phones and small screens: fewer bushes and trees, coarser ground. */
+  /** Phones and small screens: fewer trees and houses, coarser ground, smaller shadow map. */
   low: boolean;
   mood: LiveMood;
 };
