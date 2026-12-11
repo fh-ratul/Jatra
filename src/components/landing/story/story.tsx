@@ -8,12 +8,21 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { story } from "@/content/site";
 import { cn } from "@/lib/utils";
-import poster from "@/assets/story/valley-poster.jpg";
+import poster1 from "@/assets/story/chapter-1.jpg";
+import poster2 from "@/assets/story/chapter-2.jpg";
+import poster3 from "@/assets/story/chapter-3.jpg";
+import poster4 from "@/assets/story/chapter-4.jpg";
+import poster5 from "@/assets/story/chapter-5.jpg";
+import poster6 from "@/assets/story/chapter-6.jpg";
+import poster7 from "@/assets/story/chapter-7.jpg";
 import { StoryPanel } from "./story-panel";
 import { StoryRail } from "./story-rail";
 import { CHAPTER_COUNT, SVH_PER_CHAPTER, chapterAnchor, storyPosition, type ProgressCell } from "./timeline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/** Captures of each chapter's held shot. */
+const posters = [poster1, poster2, poster3, poster4, poster5, poster6, poster7];
 
 const ValleyCanvas = dynamic(() => import("./scene/valley-canvas"), { ssr: false });
 
@@ -41,9 +50,17 @@ const useWebGL = () => useSyncExternalStore(() => () => {}, hasWebGL, () => fals
 
 /**
  * The 3D valley, mounted once fonts are in (its boards draw text) and paused while off screen. The
- * poster (a capture of the opening shot) shows while it loads and stays put without WebGL.
+ * opening poster shows while it loads; without WebGL each chapter shows its own poster instead.
  */
-function Scene({ progress, sectionRef }: { progress: RefObject<ProgressCell>; sectionRef: RefObject<HTMLElement | null> }) {
+function Scene({
+  active,
+  progress,
+  sectionRef,
+}: {
+  active: number;
+  progress: RefObject<ProgressCell>;
+  sectionRef: RefObject<HTMLElement | null>;
+}) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const low = useMedia("(max-width: 767px)");
   const webgl = useWebGL();
@@ -69,7 +86,22 @@ function Scene({ progress, sectionRef }: { progress: RefObject<ProgressCell>; se
 
   return (
     <div aria-hidden="true" className="absolute inset-0 bg-[#eadfc4]">
-      <Image src={poster} alt="" fill sizes="100vw" placeholder="blur" loading="eager" fetchPriority="high" className="object-cover" />
+      {(webgl ? posters.slice(0, 1) : posters).map((poster, i) => (
+        <Image
+          key={poster.src}
+          src={poster}
+          alt=""
+          fill
+          sizes="100vw"
+          placeholder="blur"
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "auto"}
+          className={cn(
+            "object-cover transition-opacity duration-700 ease-out-soft motion-reduce:transition-none",
+            webgl || i === active ? "opacity-100" : "opacity-0",
+          )}
+        />
+      ))}
       {webgl && fontsReady && (
         <div className={cn("absolute inset-0 transition-opacity duration-1000 ease-out-soft", ready ? "opacity-100" : "opacity-0")}>
           <ValleyCanvas progress={progress} reduced={reduced} low={low} paused={!onScreen} onReady={() => setReady(true)} />
@@ -127,7 +159,7 @@ export function Story() {
 
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
         <div className="relative min-h-0 flex-58 md:flex-72">
-          <Scene progress={progress} sectionRef={sectionRef} />
+          <Scene active={active} progress={progress} sectionRef={sectionRef} />
 
           <p
             aria-hidden="true"
@@ -138,9 +170,10 @@ export function Story() {
           >
             {story.scrollHint}
           </p>
-          <StoryRail active={active} className="absolute top-1/2 right-3 -translate-y-1/2 md:right-6" />
         </div>
         <StoryPanel active={active} className="min-h-0 flex-42 md:flex-28" />
+        {/* After the panel so keyboard order runs nav → chapter CTA → dots; centred on the scene. */}
+        <StoryRail active={active} className="absolute top-[29%] right-3 -translate-y-1/2 md:top-[36%] md:right-6" />
       </div>
 
       <p aria-live="polite" className="sr-only">

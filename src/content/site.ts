@@ -3,35 +3,13 @@
 export const nav = {
   /** Section links, shown from the `lg` breakpoint. */
   links: [
-    { label: "Re-planning", href: "#replan" },
-    { label: "Features", href: "#features" },
-    { label: "How it goes", href: "#journey" },
+    { label: "Re-planning", href: "#chapter-3" },
+    { label: "Fair prices", href: "#chapter-6" },
+    { label: "Destinations", href: "#destinations" },
     { label: "Questions", href: "#faq" },
   ],
   signIn: { label: "Sign in", href: "/sign-in" },
   cta: { label: "Start a trip", href: "/sign-up" },
-} as const;
-
-export const hero = {
-  eyebrow: "For friends travelling across Bangladesh",
-  /** Split into words for the load stagger; `highlight` is set in italic. */
-  headline: { lead: "Plan the trip together. Re-plan it when the road", highlight: "closes" },
-  subtitle:
-    "One shared itinerary, votes and money for the whole group. When rain or a hartal hits your route, Jatra flags the stops it touches and suggests a new time.",
-  primary: { label: "Start a trip", href: "/sign-up" },
-  secondary: { label: "Join with a code", href: "/sign-in" },
-  /** Key of `photos` in src/lib/covers.ts: the wide photo under the headline. */
-  photo: "srimangal",
-  /** The demo trip drawn over the photo; scrolling drives the bus along `route`. */
-  trip: { name: "Sylhet Getaway", meta: "9–11 Dec · 3 friends", people: ["R", "N", "T"] },
-  route: [
-    { place: "Dhaka", when: "Day 1 · 6:00" },
-    { place: "Srimangal", when: "Day 1 · 11:00" },
-    { place: "Sylhet", when: "Day 1 · 17:00" },
-    { place: "Jaflong", when: "Day 2 · 8:00" },
-  ],
-  /** Pops in when the bus reaches the last stop; the re-planning story picks it up later. */
-  alert: { title: "Heavy rain in Jaflong", meta: "10 Dec · 2 stops affected" },
 } as const;
 
 /**
@@ -105,112 +83,6 @@ export const story = {
   },
 } as const;
 
-export const problems = {
-  eyebrow: "Sound familiar?",
-  title: { lead: "Group trips fall apart in the", highlight: "chat" },
-  /** Decorative outline text that slides behind the cards. */
-  marquee: "Scroll up · Road closed · Who paid? · Overpriced · ",
-  cards: [
-    {
-      icon: "chat",
-      tag: "Planning",
-      title: "The plan is buried in the group chat",
-      body: "Which day is Jaflong? Who booked the cottage? Everyone scrolls up, and everyone remembers it differently.",
-    },
-    {
-      icon: "rain",
-      tag: "On the road",
-      title: "Rain closes the road to Jaflong",
-      body: "Half of Day 2 stops working. Nobody knows what to move or when, and the group splits into five opinions.",
-    },
-    {
-      icon: "money",
-      tag: "Money",
-      title: "“Who paid for the CNG?”",
-      body: "One person paid for the cottage, another for the boat, a third for dinner. Settling up turns into a week of messages.",
-    },
-    {
-      icon: "price",
-      tag: "Prices",
-      title: "Quoted ৳2,600 for a ৳1,900 ride",
-      body: "Away from home you can't tell a fair price from a tourist price, so you pay what you're told.",
-    },
-  ],
-} as const;
-
-export const introducing = {
-  eyebrow: "Introducing",
-  /** Split into letters for the reveal; screen readers get the whole word. */
-  name: "Jatra",
-  tagline:
-    "One shared page for the trip: the days, the votes, the money and the warnings. This is Day 2 of a Sylhet weekend, a few minutes after a rain alert.",
-} as const;
-
-export const replan = {
-  eyebrow: "When the weather turns",
-  title: { lead: "How", highlight: "re-planning", tail: "works" },
-  /** Three beats; the pinned scene's timing (`stepAt` in story.ts) assumes exactly three. */
-  steps: [
-    { title: "A disruption is posted", body: "Rain, a road closure or a hartal, with a place and dates" },
-    { title: "Your plan is checked", body: "Stops in that place on those days are flagged, and Jatra finds the next free slot" },
-    { title: "The group decides", body: "Owner and editors vote. A majority moves the stop, and everyone is told" },
-  ],
-  /** The trip card the story plays out on. Two affected stops move from Day 2 to Day 3's free slots. */
-  board: {
-    trip: "Sylhet Getaway",
-    meta: "9–11 Dec · 3 friends",
-    alert: "Heavy rain in Jaflong · 10 Dec",
-    days: ["Day 2 · Thu 10 Dec", "Day 3 · Fri 11 Dec"],
-    moving: [
-      { time: "8:00", title: "CNG to Jaflong" },
-      { time: "11:00", title: "Zero Point boat" },
-    ],
-    stay: { time: "17:00", title: "Lalakhal" },
-    dayThree: { time: "15:00", title: "Tea estate walk" },
-    affected: "Affected",
-    moved: "Moved",
-    free: "Free slot",
-    movedNote: "Moved to Day 3",
-    vote: { title: "Move 2 stops to Day 3", pending: "Voting…", done: "2 of 2 approved" },
-  },
-} as const;
-
-export const features = {
-  eyebrow: "What's inside",
-  title: { lead: "The whole trip in", highlight: "one place" },
-  items: [
-    {
-      key: "plan",
-      title: "Plan together",
-      body: "Create the trip and share an 8-letter code. Friends join as editors who can change the plan or viewers who follow along, and everyone sees the same days and stops.",
-    },
-    {
-      key: "money",
-      title: "Split costs in taka",
-      body: "Add the hotel, the CNG or the dinner with an equal or custom split. Everyone sees what they owe, and Jatra works out the fewest payments to make it square.",
-    },
-    {
-      key: "prices",
-      title: "Know the fair price",
-      body: "Travellers report what they paid for CNGs, boats and rooms. Check a quote against what most people pay, and anything more than 20% over the usual range is flagged.",
-    },
-  ],
-} as const;
-
-export const journey = {
-  eyebrow: "How a trip goes",
-  title: { lead: "From the group chat to", highlight: "settled up" },
-  /** The callout above the track. */
-  trip: "Sylhet Getaway · 9–11 Dec · 3 friends",
-  steps: [
-    { icon: "create", when: "A week before", title: "Create the trip", body: "Name it, pick the place and the dates. You're the owner." },
-    { icon: "invite", when: "Same evening", title: "Invite the group", body: "Share the code. Friends join as editors or viewers." },
-    { icon: "plan", when: "Before you go", title: "Plan the days", body: "Add stops with times and places, day by day." },
-    { icon: "travel", when: "On the road", title: "Adjust to the weather", body: "Rain hits Jaflong. Affected stops are flagged and the group votes on a new time." },
-    { icon: "settle", when: "Back home", title: "Settle up", body: "Everyone's costs are in. Square it in the fewest payments." },
-  ],
-} as const;
-
 export const destinations = {
   eyebrow: "Where groups go",
   title: { lead: "Made for weekends like", highlight: "these" },
@@ -275,9 +147,11 @@ export const footer = {
     {
       title: "On this page",
       links: [
-        { label: "How re-planning works", href: "#replan" },
-        { label: "What's inside", href: "#features" },
-        { label: "How a trip goes", href: "#journey" },
+        { label: "One shared itinerary", href: "#chapter-2" },
+        { label: "Re-planning", href: "#chapter-3" },
+        { label: "Group votes", href: "#chapter-4" },
+        { label: "Splitting costs", href: "#chapter-5" },
+        { label: "Fair prices", href: "#chapter-6" },
         { label: "Questions", href: "#faq" },
       ],
     },
