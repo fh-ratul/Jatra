@@ -31,47 +31,74 @@ Theme:             Light (changed from the guide's dark-first default): the app'
 Primary color:     #2f6b4f  deep tea (the app's accent); soft #7fb89a for fills only
 Accent color:      #f0c873  marigold (the app's "affected" colour)
 Sections wanted:   Scroll story (7 chapters, replaces the hero, card stack, Introducing,
-                   re-planning story, features and journey), destinations marquee (11),
-                   FAQ + final CTA + footer (12)
-Real content:      From the product itself: the Sylhet Getaway demo trip, real feature rules
-                   (majority vote, fewest payments, 20 price reports a day). No invented
-                   testimonials or usage stats.
+                   re-planning story, features and journey), places index (replaces the
+                   marquee), FAQ, a closing panel on the world at sunrise, footer
+Real content:      Real feature rules (majority vote, fewest payments, 20 price reports a
+                   day) and real places after the story. The story's trip and its prices are
+                   illustrative. No invented testimonials or usage stats.
 ```
 
 ### The scroll story (`src/components/landing/story/`)
 
-The page opens with one tall section (7 chapters × 120svh) holding a `sticky top-0 h-svh` stage: a
-low-poly 3D Sylhet valley on top (72% desktop, 58% phone) and a text panel below. Scrolling never
-moves the stage; it drives a 0..1 progress that flies the camera along a spline and picks the
-chapter in the panel. The trip follows the Sylhet Getaway demo: tea estate at sunrise → the
-itinerary road → rain and re-planning at the ghat → the boat vote → lunch and settle-up → fair
-prices at Lalakhal → dusk and the night bus home.
+The page opens with one tall section (7 chapters × 120svh) holding a `sticky top-0 h-svh` stage: an
+illustrated 3D river country on top (72% desktop, 58% phone) and a text panel below. It is not a
+real place: a storybook valley with a river, a hill railway on a viaduct, a ghat, a temple town
+with a bazaar and a floating market. Scrolling never moves the stage; it drives a 0..1 progress
+that flies the camera along a spline and picks the chapter in the panel. Three days of a friends'
+trip: sunrise on the river → the hill railway → rain at the ghat → the temple town → tea at the
+bazaar → the floating market → golden hour, heading home.
 
 - **Timeline** (`timeline.ts`): each chapter holds still for its first 30% of scroll, then travels
   with smoothstep to the next. The panel text switches halfway through travel. `#chapter-n`
   anchors sit at each hold, for the rail, nav and footer links.
-- **Scene** (`scene/`): React Three Fiber, no drei. Everything is built from primitives and
-  instanced meshes; boards draw their text on canvas textures with the app's fonts. One
-  `StoryClock` (React context) is advanced in `useFrame`; sky, fog, light and rain blend between
-  per-chapter moods in `world-data.ts`, and set pieces appear by story time (`windowIn`).
-  R3F mutates three.js objects every frame, so `react-hooks/immutability` is off for `scene/**`
-  only.
-- **World data** (`scene/world-data.ts`): the route, water, terrain height, camera path, set-piece
-  clearings and moods. Prices and settle-up lines in the scene come from the seed and the
-  fair-price rule (75th percentile), through `story.scene` in `src/content/site.ts`.
+- **World** (`scene/world/`): plain three.js, no drei. `layout.ts` holds every placement (river
+  and creek paths, hills, town, viaduct, camera path, key light, shadow frames, the 7 moods);
+  `nature.ts`, `architecture.ts` and `vehicles.ts` make pieces from primitives painted with vertex
+  colours (`geometry.ts`); `populate.ts` places them. `build.ts` merges everything into 100-unit
+  tiles per material (solid, leaf, glow), floating boats into two meshes that bob in the vertex
+  shader, and builds the terrain grid and water ribbons.
+- **Worker** (`scene/world.worker.ts`, `use-world.ts`): the whole build runs in a Web Worker and
+  comes back as transferable typed arrays (`world/arrays.ts`), so the main thread only wraps
+  buffers. Without workers it falls back to a dynamic import on the main thread. Shaders compile
+  through `compileAsync` before the first frame (`Precompile` in `valley-canvas.tsx`).
+- **Painted look**: Lambert materials, a fixed key light with soft PCF shadows (the shadow map is
+  re-rendered only while the camera travels, framed per chapter), shader-painted paddy plots and
+  tea rows on the ground, water with shallows, foam and drifting streaks, a sky shader with sun
+  rays, sprite clouds, rain and birds.
+- **Product cards** (`scene/cards.tsx`): real DOM cards (trip, itinerary, re-plan, vote, settle-up,
+  fair price) pinned to 3D anchors and faded in while their chapter holds. On desktop they stay
+  below the navbar and left of the rail; on phones they dock top left. Copy is `story.scene` in
+  `src/content/site.ts`.
+- **Clock and moods** (`scene/clock.tsx`): one `StoryClock` in context, advanced in `useFrame`
+  (priority -2, camera -1, cards 0; never a positive priority, which takes over rendering). Sky,
+  fog, light, water, rain and dusk windows blend between the moods. R3F mutates three.js objects
+  every frame, so `react-hooks/immutability` is off for `scene/**` only.
+- **Quality** (`scene/quality.tsx`): measures frame time and steps the device pixel ratio
+  (0.85–1.75 desktop, 0.75–1.5 phone, capped by the screen). Budget: about 170–220k triangles and
+  35–50 draw calls per close shot on desktop (300k and 90 in the wide finale), half that on phones.
 - **Loading and fallbacks**: the canvas is `next/dynamic` with `ssr: false`, mounted after
   `document.fonts.ready`, paused off screen and faded in over a poster of chapter 1. Without
-  WebGL, each chapter shows its own poster (`src/assets/story/chapter-n.jpg`). Re-capture the
-  posters whenever the scene changes.
-- **Phones** (`< 768px`): fewer trees, coarser ground, no antialias, dpr 1. The lens widens for
-  tall frames (`fovFor` in `camera-rig.tsx`) so boards near the edges stay in view.
+  WebGL, each chapter shows its own poster (`src/assets/story/chapter-n.jpg`); an error boundary
+  keeps the poster if the scene fails. Re-capture the posters (and `src/assets/landing/sunrise.jpg`,
+  the closing panel) whenever the scene changes, with the cards and overlays hidden.
+- **Phones** (`< 768px`): fewer trees and boats, coarser ground, no antialias, smaller shadow
+  map. The lens widens for tall frames (`fovFor` in `camera-rig.tsx`).
 - **Reduced motion**: the camera jumps to each chapter's framing instead of flying; headlines and
   details switch without sliding.
-- **Accessibility**: the canvas is `aria-hidden`; everything it shows is also in the panel copy.
-  One `h1` (chapter 1), `h2` for the rest, a polite live region announces the chapter, inactive
-  details are `inert`. Tab order: nav → chapter CTA → progress dots.
-- **UI colour rules still hold** in the DOM (panel, rail, buttons): app tokens, no glows or hue
-  gradients. The scene has its own sky and light per chapter, in the same warm palette.
+- **Accessibility**: the canvas and the cards are `aria-hidden`; everything they show is also in
+  the panel copy. One `h1` (chapter 1), `h2` for the rest, a polite live region announces the
+  chapter, inactive details are `inert`. Tab order: nav → chapter CTA → progress dots.
+- **UI colour rules still hold** in the DOM (panel, rail, cards, buttons): app tokens, no glows
+  or hue gradients. The scene has its own sky and light per chapter, in the same warm palette.
+
+### After the story
+
+- **Places** (`sections/destinations.tsx`): a numbered index of five real places. On wide screens
+  one sticky photo crossfades to the row nearest the middle of the screen (or under the pointer);
+  on phones every row has its own photo.
+- **FAQ**: numbered accordion, heading sticky on wide screens.
+- **Closing panel** (`sections/final-cta.tsx`): the river at sunrise, full bleed, with a paper
+  panel in the story's language; on phones the image sits above the panel.
 
 ---
 

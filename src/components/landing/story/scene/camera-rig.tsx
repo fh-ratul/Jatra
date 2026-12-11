@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
-import { cameraPath } from "./world-data";
+import { cameraPath } from "./world/layout";
 
 /**
  * Vertical field of view for a frame shape. Chapters are framed for a wide desktop shot; tall phone

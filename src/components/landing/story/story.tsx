@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import gsap from "gsap";
@@ -47,6 +47,17 @@ const hasWebGL = () => {
   return webglSupport;
 };
 const useWebGL = () => useSyncExternalStore(() => () => {}, hasWebGL, () => false);
+
+/** If the scene fails for any reason, the poster underneath simply stays: never the whole page. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 /**
  * The 3D valley, mounted once fonts are in (its boards draw text) and paused while off screen. The
@@ -104,7 +115,9 @@ function Scene({
       ))}
       {webgl && fontsReady && (
         <div className={cn("absolute inset-0 transition-opacity duration-1000 ease-out-soft", ready ? "opacity-100" : "opacity-0")}>
-          <ValleyCanvas progress={progress} reduced={reduced} low={low} paused={!onScreen} onReady={() => setReady(true)} />
+          <SceneBoundary>
+            <ValleyCanvas progress={progress} reduced={reduced} low={low} paused={!onScreen} onReady={() => setReady(true)} />
+          </SceneBoundary>
         </div>
       )}
     </div>

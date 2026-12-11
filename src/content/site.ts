@@ -22,85 +22,83 @@ export const story = {
   railLabel: "Story chapters",
   chapters: [
     {
-      place: "Day 1 · Malnichhara tea estate, sunrise",
+      place: "Day 1 · Sunrise on the river",
       title: { first: "Every trip starts", lead: "in the ", highlight: "group chat", tail: "." },
       body: "Jatra moves it somewhere better: one shared itinerary for the whole group, votes when plans change, and costs split in taka. Made for weekend trips across Bangladesh.",
       cta: { label: "Start a trip", href: "/sign-up" },
     },
     {
-      place: "Day 1 · On the road in Sylhet",
+      place: "Day 1 · The hill railway",
       title: { first: "Every stop,", lead: "in ", highlight: "one place", tail: "." },
       body: "Days, times and places on one itinerary the whole group can open. Owners and editors shape it, viewers follow along, and friends join with an invite code.",
       cta: { label: "Join with a code", href: "/sign-in" },
     },
     {
-      place: "Day 2 · Rain on the road to Jaflong",
+      place: "Day 2 · Rain at the ghat",
       title: { first: "Rain on the route?", lead: "The plan ", highlight: "bends", tail: "." },
       body: "When weather, a hartal or a closure hits a place on your trip, every stop it touches is marked affected and Jatra suggests a new time, before anyone has to spot it in the chat.",
       cta: { label: "How re-planning works", href: "#faq" },
     },
     {
-      place: "Day 2 · Piyain river, Jaflong",
+      place: "Day 2 · The temple town",
       title: { first: "Decided by the group,", lead: "not the ", highlight: "loudest", tail: "." },
       body: "Every change goes to a vote. When more than half approve, the itinerary updates for everyone; when more than half reject it, the stop stays put. No more polls lost in the scroll.",
       cta: { label: "See how votes work", href: "#faq" },
     },
     {
-      place: "Day 2 · Lunch by the river",
+      place: "Day 2 · Tea at the bazaar",
       title: { first: "Split in taka,", lead: "settled in ", highlight: "fewer payments", tail: "." },
       body: "Log who paid for the hotel, the CNG and the dinner. Split it equally or by amount, and Jatra works out the fewest payments that square everyone up.",
       cta: { label: "Start a trip", href: "/sign-up" },
     },
     {
-      place: "Day 2 · Lalakhal, afternoon",
+      place: "Day 2 · The floating market",
       title: { first: "Know the fair price", lead: "before you ", highlight: "bargain", tail: "." },
       body: "Travellers report what they actually paid for boats, CNGs, rooms and meals, and Jatra shows a fair price for each. A daily limit on reports keeps it honest.",
       cta: { label: "Check prices", href: "/prices" },
     },
     {
-      place: "Day 3 · Ratargul, then the night bus home",
+      place: "Day 3 · Golden hour, heading home",
       title: { first: "Your next trip", lead: "starts ", highlight: "here", tail: "." },
       body: "Free for your group. Start a trip, send your friends the code, and keep the whole plan in one place.",
       cta: { label: "Start a trip", href: "/sign-up" },
       secondary: { label: "Join with a code", href: "/sign-in" },
     },
   ],
-  /** Words drawn inside the 3D world (boards, tags, notes). */
+  /** The product cards pinned into the 3D world, one per chapter (amounts from the demo seed). */
   scene: {
+    trip: { name: "Weekend on the river", meta: "3 days · 5 friends", people: ["R", "N", "K", "T", "S"], note: "One itinerary, shared with the group" },
+    day: "Day 1",
     stops: [
-      { time: "09:00", title: "Osmani Airport" },
-      { time: "11:00", title: "Shah Jalal Dargah" },
-      { time: "15:00", title: "Malnichhara tea walk" },
-      { time: "20:00", title: "Dinner at Panshi" },
+      { time: "06:30", title: "Sunrise boat" },
+      { time: "11:30", title: "Hill railway" },
+      { time: "15:00", title: "Temple town" },
+      { time: "17:30", title: "Floating market" },
     ],
-    affected: { tag: "Affected · heavy rain", title: "11:00 Zero Point boat" },
-    suggested: { tag: "Suggested · moved to 14:00", title: "Zero Point boat" },
-    vote: { tag: "Zero Point boat to 14:00", title: "4 approve · 1 reject", note: "Majority reached" },
-    expenses: ["Hotel ৳9,000", "CNG ৳2,400", "Dinner ৳1,850"],
-    settle: { tag: "Settle up", lines: ["Karim → Rahim  ৳2,050", "Nadia → Rahim  ৳2,450"] },
-    fairPrice: { tag: "Fair price · CNG Sylhet to Jaflong", title: "৳2,050", note: "From 8 traveller reports" },
-    tags: ["7-layer tea ৳100", "Ratargul boat ৳875"],
+    affected: { tag: "Affected · heavy rain", title: "11:00 Boat from the ghat" },
+    suggested: { tag: "Suggested", title: "Move to 14:00, after the rain" },
+    vote: { title: "Boat from the ghat to 14:00", approve: 4, reject: 1, note: "Majority reached · itinerary updated" },
+    expenses: [
+      { label: "Hotel", amount: "৳9,000" },
+      { label: "CNG", amount: "৳2,400" },
+      { label: "Dinner", amount: "৳1,850" },
+    ],
+    settle: { tag: "Settle up · 2 payments", lines: [{ from: "Karim", to: "Rahim", amount: "৳2,050" }, { from: "Nadia", to: "Rahim", amount: "৳2,450" }] },
+    fairPrice: { tag: "Fair price · Country boat, 2 hours", value: "৳875", note: "From traveller reports", also: "7-layer tea ৳100" },
   },
 } as const;
 
 export const destinations = {
   eyebrow: "Where groups go",
   title: { lead: "Made for weekends like", highlight: "these" },
-  description: "Hill tracts, tea country and the longest beach. Plan any of them together.",
-  pause: "Pause the photos",
-  play: "Play the photos",
-  /** `photo` is a key of `photos` in src/lib/covers.ts. Two rows, sliding in opposite directions. */
-  rows: [
-    [
-      { photo: "sylhetTea", name: "Sylhet tea gardens", note: "Malnichhara, Lakkatura" },
-      { photo: "coxsBoat", name: "Cox's Bazar", note: "Marine Drive, Himchari" },
-      { photo: "sajekSunset", name: "Sajek Valley", note: "Rangamati hill tracts" },
-    ],
-    [
-      { photo: "jaintapur", name: "Jaintapur", note: "Lalakhal, Shapla Bil" },
-      { photo: "srimangal", name: "Srimangal", note: "Forest railway and tea estates" },
-      { photo: "sajekMist", name: "Sajek at dawn", note: "Clouds over the hills" },
-    ],
+  description: "Tea country, hill tracts and the longest beach. Plan any of them together.",
+  /** `photo` is a key of `photos` in src/lib/covers.ts. */
+  places: [
+    { photo: "sylhetTea", name: "Sylhet tea gardens", region: "Sylhet", kind: "Tea country", note: "Malnichhara and Lakkatura, estates you can walk from the city" },
+    { photo: "srimangal", name: "Srimangal", region: "Moulvibazar", kind: "Tea country", note: "The forest railway through Lawachara and rows of tea on every hill" },
+    { photo: "jaintapur", name: "Jaintapur", region: "Sylhet", kind: "Rivers and haors", note: "Lalakhal's green water and the lilies of Shapla Bil" },
+    { photo: "sajekSunset", name: "Sajek Valley", region: "Rangamati", kind: "Hill tracts", note: "Cottages on the ridge, and clouds below them at dawn" },
+    { photo: "coxsBoat", name: "Cox's Bazar", region: "Chattogram", kind: "Sea", note: "Marine Drive to Himchari along the longest beach" },
   ],
 } as const;
 
@@ -137,8 +135,14 @@ export const faq = {
 } as const;
 
 export const finalCta = {
-  title: "Where is the group going next?",
-  action: { label: "Start a trip", href: "/sign-up" },
+  eyebrow: "Day one, again",
+  title: { lead: "Where is the group", highlight: "going next?" },
+  description: "Make the trip, send the code, and plan it together from the first boat to the last payment.",
+  actions: [
+    { label: "Start a trip", href: "/sign-up", variant: "primary" },
+    { label: "Check a fair price", href: "/prices", variant: "outline" },
+  ],
+  image: "A river at sunrise with a patched sail, a viaduct and a temple town in the hills",
 } as const;
 
 export const footer = {
