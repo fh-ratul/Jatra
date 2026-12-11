@@ -7,6 +7,8 @@ import { ProviderForm } from "@/components/operator/provider-form";
 import { ProviderStatusCard } from "@/components/operator/provider-status";
 import { PageHeader } from "@/components/shared/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { priceCategoryFor } from "@/lib/domain/listing-price-hint";
+import { getPriceIndex } from "@/lib/price-index";
 import { serverApi } from "@/lib/server-api";
 import type { ListingView, ProviderView } from "@/lib/view-types";
 
@@ -27,7 +29,12 @@ async function Operator() {
     );
   }
 
-  const listings = await serverApi<ListingView[]>("/api/operator/listings");
+  const [listings, index] = await Promise.all([
+    serverApi<ListingView[]>("/api/operator/listings"),
+    // The price hint is a nice-to-have: the page works without it.
+    getPriceIndex().catch(() => []),
+  ]);
+  const prices = index.filter((s) => s.category === priceCategoryFor[provider.type]);
   // Phone: status, listings, details. Desktop: listings on the left, status and details on the right.
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem] lg:grid-rows-[auto_1fr]">
@@ -35,7 +42,7 @@ async function Operator() {
         <ProviderStatusCard provider={provider} />
       </div>
       <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <ListingsSection type={provider.type} providerStatus={provider.status} listings={listings} />
+        <ListingsSection type={provider.type} providerStatus={provider.status} listings={listings} prices={prices} />
       </div>
       <div className="lg:col-start-2 lg:row-start-2">{form}</div>
     </div>

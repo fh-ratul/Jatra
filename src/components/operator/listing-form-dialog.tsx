@@ -17,7 +17,8 @@ import { api, fieldErrors } from "@/lib/api";
 import { CAPACITY_MAX, DURATION_LIMITS, PRICE_MAX } from "@/lib/domain/listing-limits";
 import { formatDuration, listingCopy } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
-import type { ListingView, ProviderType } from "@/lib/view-types";
+import type { ListingView, PriceStatView, ProviderType } from "@/lib/view-types";
+import { PriceHint } from "@/components/operator/price-hint";
 
 type Field = "title" | "fromPlace" | "place" | "price" | "capacity" | "durationMinutes" | "description";
 
@@ -54,13 +55,22 @@ export function ListingFormDialog({
   onOpenChange,
   type,
   listing,
+  prices = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   type: ProviderType;
   listing?: ListingView;
+  /** Fair-price stats in this operator's category, for the price hint. */
+  prices?: PriceStatView[];
 }) {
   const { run, pending } = useAction();
+  // Watched for the price hint; the inputs themselves stay uncontrolled.
+  const [watched, setWatched] = useState({
+    fromPlace: listing?.fromPlace ?? "",
+    place: listing?.place ?? "",
+    price: listing?.price ?? 0,
+  });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [minutes, setMinutes] = useState<number | null>(listing?.durationMinutes ?? null);
   const copy = listingCopy[type];
@@ -115,10 +125,15 @@ export function ListingFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <form
           onSubmit={onSubmit}
-          onInput={(e) => clearError((e.target as HTMLInputElement).name)}
+          onInput={(e) => {
+            const { name, value } = e.target as HTMLInputElement;
+            clearError(name);
+            if (name === "fromPlace" || name === "place") setWatched((w) => ({ ...w, [name]: value }));
+            if (name === "price") setWatched((w) => ({ ...w, price: Number(value) }));
+          }}
           className="space-y-4"
         >
           <DialogHeader>
@@ -217,6 +232,12 @@ export function ListingFormDialog({
               )}
             </div>
           </div>
+
+          <PriceHint
+            prices={prices}
+            places={transport ? [watched.fromPlace, watched.place] : [watched.place]}
+            price={watched.price}
+          />
 
           {limits ? (
             <fieldset className="space-y-2">

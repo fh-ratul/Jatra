@@ -25,7 +25,7 @@ import { ListingFormDialog } from "@/components/operator/listing-form-dialog";
 import { api } from "@/lib/api";
 import { formatBDT, formatDhakaDateTime, formatDuration, listingCopy, plural } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
-import type { ListingStatus, ListingView, ProviderStatus, ProviderType } from "@/lib/view-types";
+import type { ListingStatus, ListingView, PriceStatView, ProviderStatus, ProviderType } from "@/lib/view-types";
 
 /** `listing` stays set while a dialog animates closed, so its title doesn't flip. */
 type DialogState = { open: boolean; listing?: ListingView; key: number };
@@ -177,10 +177,13 @@ export function ListingsSection({
   type,
   providerStatus,
   listings,
+  prices,
 }: {
   type: ProviderType;
   providerStatus: ProviderStatus;
   listings: ListingView[];
+  /** Fair-price stats in this operator's category, for the price hint in the form. */
+  prices: PriceStatView[];
 }) {
   const [form, setForm] = useState<DialogState>({ open: false, key: 0 });
   const [archive, setArchive] = useState<DialogState>({ open: false, key: 0 });
@@ -268,6 +271,7 @@ export function ListingsSection({
         onOpenChange={(open) => (open ? null : closeForm())}
         type={type}
         listing={form.listing}
+        prices={prices}
       />
       <ArchiveDialog
         open={archive.open}
