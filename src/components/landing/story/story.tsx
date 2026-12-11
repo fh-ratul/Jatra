@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,6 +12,66 @@ import { StoryRail } from "./story-rail";
 import { CHAPTER_COUNT, SVH_PER_CHAPTER, chapterAnchor, storyPosition, type ProgressCell } from "./timeline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const ValleyCanvas = dynamic(() => import("./scene/valley-canvas"), { ssr: false });
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (notify) => {
+      const list = window.matchMedia(query);
+      list.addEventListener("change", notify);
+      return () => list.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+let webglSupport: boolean | undefined;
+const hasWebGL = () => {
+  webglSupport ??= (() => {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  })();
+  return webglSupport;
+};
+const useWebGL = () => useSyncExternalStore(() => () => {}, hasWebGL, () => false);
+
+/** The 3D valley, mounted once fonts are in (its boards draw text) and paused while off screen. */
+function Scene({ progress, sectionRef }: { progress: RefObject<ProgressCell>; sectionRef: RefObject<HTMLElement | null> }) {
+  const reduced = useMedia("(prefers-reduced-motion: reduce)");
+  const low = useMedia("(max-width: 767px)");
+  const webgl = useWebGL();
+  const [fontsReady, setFontsReady] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void document.fonts.ready.then(() => live && setFontsReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [sectionRef]);
+
+  return (
+    <div aria-hidden="true" className="absolute inset-0 bg-[#eadfc4]">
+      {webgl && fontsReady && (
+        <div className={cn("absolute inset-0 transition-opacity duration-1000 ease-out-soft", ready ? "opacity-100" : "opacity-0")}>
+          <ValleyCanvas progress={progress} reduced={reduced} low={low} paused={!onScreen} onReady={() => setReady(true)} />
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * The scroll story: a tall section whose sticky stage holds the scene (top) and the text panel
@@ -60,7 +121,7 @@ export function Story() {
 
       <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
         <div className="relative min-h-0 flex-58 md:flex-72">
-          <div aria-hidden="true" className="absolute inset-0 bg-tea/30" />
+          <Scene progress={progress} sectionRef={sectionRef} />
 
           <p
             aria-hidden="true"
