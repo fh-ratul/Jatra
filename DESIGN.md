@@ -26,16 +26,52 @@ Main goal (CTA):   Start a trip (secondary: Join with a code)
 Tone:              Warm, confident, local. Plain words, no hype.
 Theme:             Light (changed from the guide's dark-first default): the app's own warm
                    paper, ink and fonts (Instrument Serif headlines, Instrument Sans text).
-                   No 3D (too heavy); scroll animation carries the page.
+                   The opening is a 3D scroll story (see "The scroll story" below); the
+                   sections after it stay light DOM with scroll animation.
 Primary color:     #2f6b4f  deep tea (the app's accent); soft #7fb89a for fills only
 Accent color:      #f0c873  marigold (the app's "affected" colour)
-Sections wanted:   Hero (1, centred; wide photo with the demo trip route, scroll drives the bus), card stack (2), Introducing reveal (5),
-                   re-planning story (pinned trip card), numbered features (4), journey timeline (9),
-                   destinations marquee (11), FAQ + final CTA + footer (12)
+Sections wanted:   Scroll story (7 chapters, replaces the hero, card stack, Introducing,
+                   re-planning story, features and journey), destinations marquee (11),
+                   FAQ + final CTA + footer (12)
 Real content:      From the product itself: the Sylhet Getaway demo trip, real feature rules
                    (majority vote, fewest payments, 20 price reports a day). No invented
                    testimonials or usage stats.
 ```
+
+### The scroll story (`src/components/landing/story/`)
+
+The page opens with one tall section (7 chapters × 120svh) holding a `sticky top-0 h-svh` stage: a
+low-poly 3D Sylhet valley on top (72% desktop, 58% phone) and a text panel below. Scrolling never
+moves the stage; it drives a 0..1 progress that flies the camera along a spline and picks the
+chapter in the panel. The trip follows the Sylhet Getaway demo: tea estate at sunrise → the
+itinerary road → rain and re-planning at the ghat → the boat vote → lunch and settle-up → fair
+prices at Lalakhal → dusk and the night bus home.
+
+- **Timeline** (`timeline.ts`): each chapter holds still for its first 30% of scroll, then travels
+  with smoothstep to the next. The panel text switches halfway through travel. `#chapter-n`
+  anchors sit at each hold, for the rail, nav and footer links.
+- **Scene** (`scene/`): React Three Fiber, no drei. Everything is built from primitives and
+  instanced meshes; boards draw their text on canvas textures with the app's fonts. One
+  `StoryClock` (React context) is advanced in `useFrame`; sky, fog, light and rain blend between
+  per-chapter moods in `world-data.ts`, and set pieces appear by story time (`windowIn`).
+  R3F mutates three.js objects every frame, so `react-hooks/immutability` is off for `scene/**`
+  only.
+- **World data** (`scene/world-data.ts`): the route, water, terrain height, camera path, set-piece
+  clearings and moods. Prices and settle-up lines in the scene come from the seed and the
+  fair-price rule (75th percentile), through `story.scene` in `src/content/site.ts`.
+- **Loading and fallbacks**: the canvas is `next/dynamic` with `ssr: false`, mounted after
+  `document.fonts.ready`, paused off screen and faded in over a poster of chapter 1. Without
+  WebGL, each chapter shows its own poster (`src/assets/story/chapter-n.jpg`). Re-capture the
+  posters whenever the scene changes.
+- **Phones** (`< 768px`): fewer trees, coarser ground, no antialias, dpr 1. The lens widens for
+  tall frames (`fovFor` in `camera-rig.tsx`) so boards near the edges stay in view.
+- **Reduced motion**: the camera jumps to each chapter's framing instead of flying; headlines and
+  details switch without sliding.
+- **Accessibility**: the canvas is `aria-hidden`; everything it shows is also in the panel copy.
+  One `h1` (chapter 1), `h2` for the rest, a polite live region announces the chapter, inactive
+  details are `inert`. Tab order: nav → chapter CTA → progress dots.
+- **UI colour rules still hold** in the DOM (panel, rail, buttons): app tokens, no glows or hue
+  gradients. The scene has its own sky and light per chapter, in the same warm palette.
 
 ---
 
@@ -48,7 +84,7 @@ Real content:      From the product itself: the Sylhet Getaway demo trip, real f
 | Scroll animation, pinning, scrub | GSAP + ScrollTrigger (`@gsap/react` → `useGSAP`) |
 | Smooth scroll | Lenis |
 | Simple enter animations | Framer Motion (optional) |
-| 3D / particles (optional) | React Three Fiber + drei |
+| 3D scroll story | three + React Three Fiber (no drei) |
 | Icons | lucide-react |
 | Fonts | `next/font` — a display font + a clean sans |
 
@@ -232,7 +268,7 @@ useGSAP(() => {
 ## Part 5 — Rules Claude Code must follow
 
 **Structure**
-- One component per section in `components/sections/`. Shared UI in `components/ui/` (Button, GlassCard, GradientText, SectionHeading, GlowBlob).
+- One component per section in `components/sections/`. Shared UI in `components/ui/` (Button, GlassCard, GradientText, SectionHeading).
   (Here: `src/components/landing/sections/` and `src/components/landing/ui/`, because `src/components/ui/` holds the generated shadcn components.)
 - All copy lives in `content/site.ts` — no hardcoded text inside components. (Here: `src/content/site.ts`.)
 - Every animated component is `'use client'` and uses `useGSAP` with a `scope` ref (auto cleanup).
@@ -240,13 +276,13 @@ useGSAP(() => {
 **Animation**
 - Animate only `transform` and `opacity` (and `clip-path` sparingly). Never animate `width`, `height`, `top`, `left`.
 - Use `scrub: 1` for scroll-linked motion, `ease: 'none'` for horizontal marquees, `power2/power3` elsewhere.
-- Max 3 pinned sections per page — more feels tiring.
+- Max 3 pinned sections per page — more feels tiring. (Here: only the scroll story pins.)
 - Call `ScrollTrigger.refresh()` after fonts/images load if layout shifts.
 - Respect `prefers-reduced-motion`: disable pinning/scrub, show static layouts.
 
 **Responsive**
 - Design desktop and mobile separately for pinned sections. On `< 768px`, replace pinning with simple stacked cards + fade-in (`gsap.matchMedia()`).
-- Disable heavy canvas/3D on mobile.
+- Keep 3D light on mobile: the scroll story runs on phones in its low setting (see "The scroll story").
 
 **Performance**
 - Use `next/image` for all images, `next/font` for fonts.

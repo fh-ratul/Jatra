@@ -202,20 +202,6 @@
   animation-delay: calc(var(--i, 0) * 50ms);
 }
 
-@keyframes slide-up {
-  from {
-    transform: translateY(32px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* Movement only, no fade: an LCP image must be visible from its first paint to count. */
-@utility animate-slide-up {
-  animation: slide-up 900ms var(--ease-out-soft) both;
-}
-
 /* Landing sections fade up as they scroll into view. Browsers without scroll timelines show them as-is. */
 @utility reveal {
   @supports (animation-timeline: view()) {
@@ -254,50 +240,6 @@
   @media (width >= 48rem) {
     padding-inline: 2.5rem;
   }
-}
-
-/* Faint dot grid that fades out towards the edges. */
-@utility dot-grid {
-  background-image: radial-gradient(rgb(31 27 22 / 0.09) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
-}
-
-@keyframes glow-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(6%, -4%, 0) scale(1.06);
-  }
-  66% {
-    transform: translate3d(-5%, 5%, 0) scale(0.96);
-  }
-}
-
-@utility animate-drift {
-  animation: glow-drift 18s ease-in-out infinite;
-}
-
-@keyframes word-rise {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/*
- * Hero headline words, staggered with style={{ "--i": n }}. CSS rather than GSAP so it starts with
- * the server-rendered first paint: no flash of the finished headline before hydration.
- */
-@utility animate-word-rise {
-  animation: word-rise 900ms var(--ease-out-soft) both;
-  animation-delay: calc(120ms + var(--i, 0) * 60ms);
 }
 
 @keyframes nav-drop {
