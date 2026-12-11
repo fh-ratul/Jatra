@@ -10,6 +10,8 @@ type Options<T> = {
   success?: string | ((result: T) => string);
   /** Re-render server components afterwards (default true). */
   refresh?: boolean;
+  /** Called with the error before the toast, e.g. to mark form fields. */
+  onError?: (error: unknown) => void;
 };
 
 /**
@@ -30,6 +32,7 @@ export function useAction() {
       if (options.refresh !== false) startTransition(() => router.refresh());
       return result;
     } catch (error) {
+      options.onError?.(error);
       toast.error(errorMessage(error));
       return undefined;
     } finally {
