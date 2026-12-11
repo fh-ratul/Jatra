@@ -1,8 +1,9 @@
 "use client";
 
-import { Archive, ArrowRight, MoreHorizontal, Package, Pause, Pencil, Play, Plus } from "lucide-react";
+import { Archive, ArrowRight, CalendarDays, MoreHorizontal, Package, Pause, Pencil, Play, Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -70,6 +71,9 @@ function ListingCard({
         </div>
         {archived ? null : (
           <div className="flex shrink-0 items-center gap-1">
+            <Link href={`/operator/listings/${listing.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <CalendarDays /> {listing.type === "STAY" ? "Nights" : "Times"}
+            </Link>
             {canSell ? (
               <Button variant="outline" size="sm" onClick={onEdit}>
                 <Pencil /> Edit
@@ -248,7 +252,10 @@ export function ListingsSection({
           <ul className="mt-3 space-y-1 text-sm">
             {archived.map((l) => (
               <li key={l.id} className="text-muted-foreground">
-                {l.title} · {formatBDT(l.price)} per {listingCopy[l.type].unit}
+                <Link href={`/operator/listings/${l.id}`} className="underline-offset-4 hover:text-foreground hover:underline">
+                  {l.title}
+                </Link>{" "}
+                · {formatBDT(l.price)} per {listingCopy[l.type].unit}
               </li>
             ))}
           </ul>
