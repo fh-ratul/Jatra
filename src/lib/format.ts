@@ -108,3 +108,53 @@ export function formatBdPhone(e164: string): string {
   const match = /^\+880(1\d{3})(\d{6})$/.exec(e164);
   return match ? `0${match[1]}-${match[2]}` : e164;
 }
+
+/** Words that depend on what an operator sells. */
+export const listingCopy = {
+  TRANSPORT: {
+    unit: "seat",
+    capacityLabel: "Seats per departure",
+    capacityNoun: ["seat", "seats"],
+    slotNoun: ["departure", "departures"],
+    titlePlaceholder: "AC coach, Dhaka to Sylhet",
+    placeLabel: "To",
+  },
+  STAY: {
+    unit: "night",
+    capacityLabel: "Rooms",
+    capacityNoun: ["room", "rooms"],
+    slotNoun: ["night", "nights"],
+    titlePlaceholder: "Bamboo cottage for two",
+    placeLabel: "Where",
+  },
+  ACTIVITY: {
+    unit: "person",
+    capacityLabel: "Spots per session",
+    capacityNoun: ["spot", "spots"],
+    slotNoun: ["session", "sessions"],
+    titlePlaceholder: "Boat to Zero Point",
+    placeLabel: "Where",
+  },
+} as const;
+
+/** "1 seat", "36 seats" */
+export function plural(n: number, [one, many]: readonly [string, string]): string {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+}
+
+/** 360 → "6 h", 90 → "1 h 30 min", 45 → "45 min" */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+const dhakaDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
+const dhakaClock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Dhaka" });
+
+/** An instant in Bangladesh time: "Sat 12 Dec · 7:30 am". */
+export function formatDhakaDateTime(iso: string): string {
+  const date = new Date(iso);
+  return `${dhakaDay.format(date).replace(",", "")} · ${formatTime(dhakaClock.format(date))}`;
+}
