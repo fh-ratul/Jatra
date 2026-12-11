@@ -34,6 +34,77 @@ export const hero = {
   alert: { title: "Heavy rain in Jaflong", meta: "10 Dec · 2 stops affected" },
 } as const;
 
+/**
+ * The scroll story at the top of the page: one camera flight through a Sylhet valley along the demo
+ * trip (Sylhet Getaway). Each chapter is a camera stop; `place` labels the scene, `title` is two lines
+ * and `highlight` is the italic part of the second one. Figures come from the API's demo seed.
+ */
+export const story = {
+  scrollHint: "Scroll to start the trip",
+  railLabel: "Story chapters",
+  chapters: [
+    {
+      place: "Day 1 · Malnichhara tea estate, sunrise",
+      title: { first: "Every trip starts", lead: "in the ", highlight: "group chat", tail: "." },
+      body: "Jatra moves it somewhere better: one shared itinerary for the whole group, votes when plans change, and costs split in taka. Made for weekend trips across Bangladesh.",
+      cta: { label: "Start a trip", href: "/sign-up" },
+    },
+    {
+      place: "Day 1 · On the road in Sylhet",
+      title: { first: "Every stop,", lead: "in ", highlight: "one place", tail: "." },
+      body: "Days, times and places on one itinerary the whole group can open. Owners and editors shape it, viewers follow along, and friends join with an invite code.",
+      cta: { label: "Join with a code", href: "/sign-in" },
+    },
+    {
+      place: "Day 2 · Rain on the road to Jaflong",
+      title: { first: "Rain on the route?", lead: "The plan ", highlight: "bends", tail: "." },
+      body: "When weather, a hartal or a closure hits a place on your trip, every stop it touches is marked affected and Jatra suggests a new time, before anyone has to spot it in the chat.",
+      cta: { label: "How re-planning works", href: "#faq" },
+    },
+    {
+      place: "Day 2 · Piyain river, Jaflong",
+      title: { first: "Decided by the group,", lead: "not the ", highlight: "loudest", tail: "." },
+      body: "Every change goes to a vote. When more than half approve, the itinerary updates for everyone; when more than half reject it, the stop stays put. No more polls lost in the scroll.",
+      cta: { label: "See how votes work", href: "#faq" },
+    },
+    {
+      place: "Day 2 · Lunch by the river",
+      title: { first: "Split in taka,", lead: "settled in ", highlight: "fewer payments", tail: "." },
+      body: "Log who paid for the hotel, the CNG and the dinner. Split it equally or by amount, and Jatra works out the fewest payments that square everyone up.",
+      cta: { label: "Start a trip", href: "/sign-up" },
+    },
+    {
+      place: "Day 2 · Lalakhal, afternoon",
+      title: { first: "Know the fair price", lead: "before you ", highlight: "bargain", tail: "." },
+      body: "Travellers report what they actually paid for boats, CNGs, rooms and meals, and Jatra shows a fair price for each. A daily limit on reports keeps it honest.",
+      cta: { label: "Check prices", href: "/prices" },
+    },
+    {
+      place: "Day 3 · Ratargul, then the night bus home",
+      title: { first: "Your next trip", lead: "starts ", highlight: "here", tail: "." },
+      body: "Free for your group. Start a trip, send your friends the code, and keep the whole plan in one place.",
+      cta: { label: "Start a trip", href: "/sign-up" },
+      secondary: { label: "Join with a code", href: "/sign-in" },
+    },
+  ],
+  /** Words drawn inside the 3D world (boards, tags, notes). */
+  scene: {
+    stops: [
+      { time: "09:00", title: "Osmani Airport" },
+      { time: "11:00", title: "Shah Jalal Dargah" },
+      { time: "15:00", title: "Malnichhara tea walk" },
+      { time: "20:00", title: "Dinner at Panshi" },
+    ],
+    affected: { tag: "Affected · heavy rain", title: "11:00 Zero Point boat" },
+    suggested: { tag: "Suggested · moved to 14:00", title: "Zero Point boat" },
+    vote: { tag: "Zero Point boat to 14:00", title: "4 approve · 1 reject", note: "Majority reached" },
+    expenses: ["Hotel ৳9,000", "CNG ৳2,400", "Dinner ৳1,850"],
+    settle: { tag: "Settle up", lines: ["Karim → Rahim  ৳2,050", "Nadia → Rahim  ৳2,450"] },
+    fairPrice: { tag: "Fair price · CNG Sylhet to Jaflong", title: "৳2,050", note: "From 8 traveller reports" },
+    tags: ["7-layer tea ৳100", "Ratargul boat ৳875"],
+  },
+} as const;
+
 export const problems = {
   eyebrow: "Sound familiar?",
   title: { lead: "Group trips fall apart in the", highlight: "chat" },
