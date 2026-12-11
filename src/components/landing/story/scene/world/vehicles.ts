@@ -71,10 +71,9 @@ function hood(radius: number, z0: number, z1: number, y: number, colour: string)
 }
 
 /** Mostly sun-bleached cream, with the odd ochre, terracotta and teal patch. */
-const sailColours = [
-  "#f3e6c9", "#f3e6c9", "#f3e6c9", "#f6efdf", "#f6efdf", "#ecdcb9", "#ecdcb9", "#e8d2a6",
-  "#e0b878", "#d99a62", "#c8643b", "#f0c873", "#8dbcae",
-] as const;
+/** Mostly weathered cream cloth in close shades, with a few faded patches: it reads as one sail from afar. */
+const sailCloth = ["#f4e9d0", "#f0e2c3", "#ece0c6", "#f6efdf", "#e9d8b4"] as const;
+const sailPatches = ["#e2bd85", "#d6996b", "#c97650"] as const;
 
 /** The patched sail, billowing towards +z (the camera in chapter 1). */
 function sail(width: number, topWidth: number, height: number, billow: number): THREE.BufferGeometry {
@@ -87,7 +86,10 @@ function sail(width: number, topWidth: number, height: number, billow: number): 
       return seed / 2147483647;
     };
   })();
-  const patches = Array.from({ length: cols * rows }, () => sailColours[Math.floor(pick() * sailColours.length)]);
+  const patches = Array.from({ length: cols * rows }, () => {
+    const r = pick();
+    return r < 0.13 ? sailPatches[Math.floor((r / 0.13) * sailPatches.length)] : sailCloth[Math.floor(pick() * sailCloth.length)];
+  });
   const geo = surface(
     (u, v, out) => {
       const w = width + (topWidth - width) * v;

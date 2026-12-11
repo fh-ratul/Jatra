@@ -158,7 +158,7 @@ const cards = [TripCard, ItineraryCard, ReplanCard, VoteCard, SettleCard, PriceC
  */
 export function SceneCards({ refs }: { refs: RefObject<(HTMLDivElement | null)[]> }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" data-scene-cards className="pointer-events-none absolute inset-0 overflow-hidden">
       {cards.map((CardBody, i) => (
         <div
           key={i}
