@@ -13,6 +13,8 @@ export type PriceCategory = "TRANSPORT" | "FOOD" | "LODGING" | "ACTIVITY" | "OTH
 export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT" | "PROVIDER";
 export type ProviderType = "TRANSPORT" | "STAY" | "ACTIVITY";
 export type ProviderStatus = "PENDING" | "APPROVED" | "SUSPENDED";
+export type ListingStatus = "ACTIVE" | "PAUSED" | "ARCHIVED";
+export type SlotStatus = "OPEN" | "CANCELLED";
 
 export type Person = { id: string; name: string; email: string };
 export type CurrentUser = Person & { role: UserRole };
@@ -161,3 +163,41 @@ export type ProviderView = {
 
 /** A provider in the admin review list, with who runs it. */
 export type AdminProviderView = ProviderView & { owner: Person };
+
+/** An operator's own listing. Its kind is the provider's type. */
+export type ListingView = {
+  id: string;
+  type: ProviderType;
+  title: string;
+  description: string | null;
+  /** Transport only. */
+  fromPlace: string | null;
+  place: string;
+  /** Whole BDT per seat, room-night or person; new slots start at this price. */
+  price: number;
+  capacity: number;
+  /** Null for stays (one night). */
+  durationMinutes: number | null;
+  status: ListingStatus;
+  /** Open slots from now on, and when the next one starts. */
+  upcomingSlots: number;
+  nextSlotAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** One departure, night (check-in) or session of a listing. */
+export type SlotView = {
+  id: string;
+  listingId: string;
+  /** ISO instant; show it in Asia/Dhaka. */
+  startsAt: string;
+  capacity: number;
+  price: number;
+  booked: number;
+  seatsLeft: number;
+  status: SlotStatus;
+};
+
+/** What creating slots from a weekly schedule did. */
+export type SlotScheduleResult = { created: number; skippedPast: number; skippedExisting: number };

@@ -1,7 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { disruptionLabel, roleLabel } from "@/lib/format";
-import type { DisruptionType, ItemStatus, ProposalStatus, ProviderStatus, Severity, TripRole } from "@/lib/view-types";
+import type {
+  DisruptionType,
+  ItemStatus,
+  ListingStatus,
+  ProposalStatus,
+  ProviderStatus,
+  Severity,
+  TripRole,
+} from "@/lib/view-types";
 
 const tone = {
   neutral: "bg-raised text-muted-foreground",
@@ -59,6 +67,16 @@ export function ProviderStatusBadge({ status }: { status: ProviderStatus }) {
     PENDING: ["amber", "Waiting for approval"],
     APPROVED: ["green", "Approved"],
     SUSPENDED: ["red", "Suspended"],
+  };
+  const [t, label] = map[status];
+  return <ToneBadge t={t}>{label}</ToneBadge>;
+}
+
+export function ListingStatusBadge({ status }: { status: ListingStatus }) {
+  const map: Record<ListingStatus, [Tone, string]> = {
+    ACTIVE: ["green", "Active"],
+    PAUSED: ["neutral", "Paused"],
+    ARCHIVED: ["neutral", "Archived"],
   };
   const [t, label] = map[status];
   return <ToneBadge t={t}>{label}</ToneBadge>;
