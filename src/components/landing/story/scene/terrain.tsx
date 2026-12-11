@@ -4,21 +4,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
-import { TERRAIN, TOWN, WATER_Y, creek, ground, groundHeight, noise, river, townMask } from "./world/layout";
-
-const linear = (hex: string) => new THREE.Color(hex);
-
-const tones = {
-  grass: linear("#a8c66a"),
-  grass2: linear("#93b95b"),
-  hill: linear("#7fac57"),
-  high: linear("#6f9e50"),
-  far: linear("#a3b9a3"),
-  peak: linear("#cdd6c3"),
-  bank: linear("#ddc99c"),
-  bed: linear("#5d9a8a"),
-  town: linear("#d7cda9"),
-};
+import { toGeometry, type Arrays } from "./world/arrays";
 
 /**
  * Ground colour: tea rows and paddy fields are painted in the shader from world position, so the
@@ -71,72 +57,8 @@ function terrainMaterial() {
   return material;
 }
 
-/**
- * Grid lines from `min` to `max`: `step` apart inside [innerMin, innerMax] where the story happens,
- * widening steadily towards the edges. A tensor grid of these has no cracks between densities.
- */
-function lines(min: number, max: number, innerMin: number, innerMax: number, step: number) {
-  const out = [innerMin];
-  for (let v = innerMin + step; v < innerMax; v += step) out.push(v);
-  out.push(innerMax);
-  for (let v = innerMax, s = step; v < max; ) {
-    s = Math.min(s * 1.12, step * 5);
-    v = Math.min(max, v + s);
-    out.push(v);
-  }
-  for (let v = innerMin, s = step; v > min; ) {
-    s = Math.min(s * 1.12, step * 5);
-    v = Math.max(min, v - s);
-    out.unshift(v);
-  }
-  return out;
-}
-
-function buildTerrain(step: number) {
-  const xs = lines(TERRAIN.minX, TERRAIN.maxX, -175, 165, step);
-  const zs = lines(TERRAIN.minZ, TERRAIN.maxZ, -205, 150, step);
-  const positions = new Float32Array(xs.length * zs.length * 3);
-  const indices: number[] = [];
-  zs.forEach((z, j) => xs.forEach((x, i) => positions.set([x, 0, z], (j * xs.length + i) * 3)));
-  for (let j = 0; j < zs.length - 1; j++) {
-    for (let i = 0; i < xs.length - 1; i++) {
-      const a = j * xs.length + i;
-      const b = a + xs.length;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geo.setIndex(indices);
-  const pos = geo.getAttribute("position");
-  const colors = new Float32Array(pos.count * 3);
-  const masks = new Float32Array(pos.count * 2);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const g = ground(x, z);
-    pos.setY(i, g.height);
-    const n = noise(x * 0.05, z * 0.05) * 0.5 + 0.5;
-    c.copy(tones.grass).lerp(tones.grass2, n);
-    c.lerp(tones.hill, THREE.MathUtils.smoothstep(g.height, 3, 10));
-    c.lerp(tones.high, THREE.MathUtils.smoothstep(g.height, 14, 30) * 0.7);
-    c.lerp(tones.town, townMask(x, z, 4) * 0.75 * (g.height > TOWN.y - 0.5 ? 1 : 0));
-    c.lerp(tones.far, g.far);
-    c.lerp(tones.peak, g.far * THREE.MathUtils.smoothstep(g.height, 70, 110));
-    c.lerp(tones.bank, g.bank);
-    c.lerp(tones.bed, THREE.MathUtils.smoothstep(-g.height, -WATER_Y + 0.2, 1.6));
-    colors.set([c.r, c.g, c.b], i * 3);
-    masks.set([g.tea, g.field * (1 - g.bank)], i * 2);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  geo.setAttribute("aMask", new THREE.BufferAttribute(masks, 2));
-  geo.computeVertexNormals();
-  return geo;
-}
-
-export function Ground({ low }: { low: boolean }) {
-  const geometry = useMemo(() => buildTerrain(low ? 4.4 : 2.9), [low]);
+export function Ground({ arrays }: { arrays: Arrays }) {
+  const geometry = useMemo(() => toGeometry(arrays), [arrays]);
   const material = useMemo(() => terrainMaterial(), []);
   useEffect(
     () => () => {
@@ -197,51 +119,10 @@ const waterFragment = /* glsl */ `
   }
 `;
 
-type Path = typeof river;
-
-/** A ribbon of water along a path, a little wider than its banks; `uv.x` is metres downstream. */
-function ribbon(path: Path, margin: number, across: number) {
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const depths: number[] = [];
-  const indices: number[] = [];
-  const { points, lengths } = path;
-  for (let i = 0; i < points.length; i++) {
-    const a = points[Math.max(0, i - 1)];
-    const b = points[Math.min(points.length - 1, i + 1)];
-    const tx = b.x - a.x;
-    const tz = b.z - a.z;
-    const len = Math.hypot(tx, tz) || 1;
-    const nx = tz / len;
-    const nz = -tx / len;
-    const hw = path.halfWidth(i / (points.length - 1)) + margin;
-    for (let j = 0; j <= across; j++) {
-      const s = (j / across) * 2 - 1;
-      const x = points[i].x + nx * hw * s;
-      const z = points[i].z + nz * hw * s;
-      positions.push(x, WATER_Y, z);
-      uvs.push(lengths[i], j / across);
-      depths.push(Math.max(0, WATER_Y - groundHeight(x, z)));
-    }
-  }
-  for (let i = 0; i < points.length - 1; i++) {
-    for (let j = 0; j < across; j++) {
-      const a = i * (across + 1) + j;
-      const b = a + across + 1;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setAttribute("aDepth", new THREE.Float32BufferAttribute(depths, 1));
-  geo.setIndex(indices);
-  return geo;
-}
-
-export function Water() {
+export function Water({ river, creek }: { river: Arrays; creek: Arrays }) {
   const clock = useClock();
-  const { river: riverGeo, creek: creekGeo } = useMemo(() => ({ river: ribbon(river, 4, 10), creek: ribbon(creek, 2.5, 3) }), []);
+  const riverGeo = useMemo(() => toGeometry(river), [river]);
+  const creekGeo = useMemo(() => toGeometry(creek), [creek]);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({

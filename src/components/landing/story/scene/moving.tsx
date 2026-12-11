@@ -5,28 +5,21 @@ import type * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
 import type { Materials } from "./static-world";
-import { merge } from "./world/geometry";
-import type { World } from "./world/populate";
-import { train } from "./world/vehicles";
+import { toGeometry, type WorldData } from "./world/arrays";
 
 /**
  * The hill train crossing the viaduct, tunnel to tunnel, northbound. It stops in the middle of the
  * span while chapter 2 holds, so it is there to be seen, then carries on.
  */
-export function Train({ railway, materials }: { railway: World["railway"]; materials: Materials }) {
+export function Train({ railway, train, materials }: { railway: WorldData["railway"]; train: WorldData["train"]; materials: Materials }) {
   const clock = useClock();
-  const { solid, glow, length } = useMemo(() => {
-    const built = train();
-    return {
-      solid: merge(built.pieces.filter((p) => p.layer !== "glow").map((p) => p.geo)),
-      glow: merge(built.pieces.filter((p) => p.layer === "glow").map((p) => p.geo)),
-      length: built.length,
-    };
-  }, []);
+  const { length } = train;
+  const solid = useMemo(() => toGeometry(train.solid), [train]);
+  const glow = useMemo(() => toGeometry(train.glow), [train]);
   useEffect(
     () => () => {
-      solid?.dispose();
-      glow?.dispose();
+      solid.dispose();
+      glow.dispose();
     },
     [solid, glow],
   );
@@ -46,8 +39,8 @@ export function Train({ railway, materials }: { railway: World["railway"]; mater
   });
   return (
     <group ref={ref}>
-      {solid && <mesh geometry={solid} material={materials.solid} />}
-      {glow && <mesh geometry={glow} material={materials.glow} />}
+      <mesh geometry={solid} material={materials.solid} />
+      <mesh geometry={glow} material={materials.glow} />
     </group>
   );
 }

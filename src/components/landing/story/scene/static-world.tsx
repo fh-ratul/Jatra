@@ -4,12 +4,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useClock } from "./clock";
-import { merge, type Layer } from "./world/geometry";
+import { toGeometry, type WorldData } from "./world/arrays";
 import { palette } from "./world/layout";
-import type { World } from "./world/populate";
-
-/** Size of a culling tile, in world units. Each tile is one draw call per material. */
-const TILE = 100;
 
 export type Materials = {
   solid: THREE.MeshLambertMaterial;
@@ -51,51 +47,10 @@ export function createMaterials(): Materials {
   };
 }
 
-type Built = { key: string; layer: Layer | "bobSolid" | "bobLeaf"; geometry: THREE.BufferGeometry };
-
-/** Merges everything static into tiles and everything floating into two bobbing meshes. */
-function build(world: World): Built[] {
-  const tiles = new Map<string, Record<Layer, THREE.BufferGeometry[]>>();
-  for (const piece of world.placed) {
-    const key = piece.layer === "glow" ? "glow" : `${Math.floor(piece.x / TILE)},${Math.floor(piece.z / TILE)}`;
-    let tile = tiles.get(key);
-    if (!tile) {
-      tile = { solid: [], leaf: [], glow: [] };
-      tiles.set(key, tile);
-    }
-    tile[piece.layer].push(piece.geo);
-  }
-  const out: Built[] = [];
-  for (const [key, tile] of tiles) {
-    for (const layer of ["solid", "leaf", "glow"] as const) {
-      const geometry = merge(tile[layer]);
-      if (geometry) out.push({ key: `${key}:${layer}`, layer, geometry });
-    }
-  }
-  const bob: Record<"bobSolid" | "bobLeaf", THREE.BufferGeometry[]> = { bobSolid: [], bobLeaf: [] };
-  const floatGlow: THREE.BufferGeometry[] = [];
-  for (const thing of world.floating) {
-    for (const piece of thing.pieces) {
-      const count = piece.geo.getAttribute("position").count;
-      const data = new Float32Array(count * 4);
-      for (let i = 0; i < count; i++) data.set([thing.x, thing.z, thing.phase, thing.amp], i * 4);
-      piece.geo.setAttribute("aBob", new THREE.BufferAttribute(data, 4));
-      if (piece.layer === "glow") floatGlow.push(piece.geo);
-      else bob[piece.layer === "leaf" ? "bobLeaf" : "bobSolid"].push(piece.geo);
-    }
-  }
-  for (const layer of ["bobSolid", "bobLeaf"] as const) {
-    const geometry = merge(bob[layer]);
-    if (geometry) out.push({ key: layer, layer, geometry });
-  }
-  for (const g of floatGlow) g.dispose();
-  return out;
-}
-
 /** Everything that never moves, plus the boats: a few dozen draw calls in all. */
-export function StaticWorld({ world, materials }: { world: World; materials: Materials }) {
+export function StaticWorld({ meshes: data, materials }: { meshes: WorldData["meshes"]; materials: Materials }) {
   const clock = useClock();
-  const meshes = useMemo(() => build(world), [world]);
+  const meshes = useMemo(() => data.map(({ key, layer, arrays }) => ({ key, layer, geometry: toGeometry(arrays) })), [data]);
   useEffect(() => () => meshes.forEach((m) => m.geometry.dispose()), [meshes]);
   const day = useMemo(() => new THREE.Color(palette.window), []);
   const lit = useMemo(() => new THREE.Color("#ffcf7e"), []);
