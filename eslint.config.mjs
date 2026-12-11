@@ -5,12 +5,6 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  {
-    // React Three Fiber's frame loop mutates three.js objects (materials, cameras, instance matrices)
-    // 60 times a second outside React. That is the library's intended pattern, not React state.
-    files: ["src/components/landing/story/scene/**"],
-    rules: { "react-hooks/immutability": "off" },
-  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -18,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The landing's gallery engine and vendored three.js, served as they are
+    "public/**",
     // Prisma client output
   ]),
 ]);
