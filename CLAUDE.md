@@ -33,7 +33,7 @@ npm run lint        # eslint
 - Show money as `৳1,250` (`Intl.NumberFormat('en-BD')`).
 
 ## Design system
-The landing page (`/`) is a gallery film after uberdesigner's "Liberty": see DESIGN.md. It is static markup in `src/app/page.tsx` driven by a plain-JS three.js engine in `public/js/` (`hero3d.js`, `hall.js`, copy and timing in `content3d.js`), with its own styles in `public/css/` loaded on that page only and assets in `public/assets/` (film made by `scripts/make-film.py`). React never re-renders that markup, and links out of it are plain `<a>` (full page load). `public/` is not linted. The rules below are for every app page.
+The landing page (`/`) is "The Route": one example trip across a map of Bangladesh, each feature a stop on it. See DESIGN.md. It is a static Server Component in `src/app/page.tsx` with its own fonts and palette, styles in `src/components/landing/route-landing.css` (scoped under `.rl`), and the map in `src/components/landing/bangladesh-map.tsx`. The rules below are for every app page.
 
 - Tokens live in `src/app/globals.css`. Warm paper neutrals; `primary`/`ink` = near-black for primary actions; `accent` = tea green for links, selection, progress and positive numbers; `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows.
 - Type: Instrument Sans for UI (weights 400/500), `font-display` (Instrument Serif) only for page titles and hero headlines, Geist Mono for codes. Sentence case, no trailing periods on short labels.
