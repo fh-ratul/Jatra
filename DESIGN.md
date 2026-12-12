@@ -1,63 +1,48 @@
-# Landing page — the gallery film
+# Landing page — The Route
 
-The landing (`/`) is one continuous film you scroll through, built on uberdesigner's "Liberty" template and told
-as a Jatra trip. A real three.js museum salon (red walls, gilded frames, a skylight, a parquet that mirrors the room)
-has a photograph of Sylhet's tea gardens in the frame at the far end. Scrolling glides the camera down the room and
-into the picture, which comes alive as a 24 fps film scrubbed by the scroll:
+The landing (`/`) tells Jatra as one example trip across Bangladesh: six friends, five stops (Dhaka → Jaintapur →
+Srimangal → Sajek → Cox's Bazar), one route. Each product feature is a stop on that route.
 
-| Chapter | Film | Scenes (copy in `public/js/content3d.js`) |
-| --- | --- | --- |
-| I — The plan | tea gardens of Sreemangal → the Srimangal railway → the Jaintapur water lilies | "One plan, everyone on it" (shared itinerary) · "When the route changes" (re-planning) · "Then the group votes…" |
-| II — The trip | Cox's Bazar → mist over Sajek → Sajek at sunset | "Cox's Bazar, on the Bay of Bengal." · "Split it in taka" · "Know the fair price first" |
+| Section | What it shows |
+| --- | --- |
+| Hero | "Six friends. One route." beside a map of Bangladesh. A marker travels the route on a 10 s loop; the orange line fills behind it, each pin lights up as it arrives, the stop list under the headline and a card ("Train cancelled · 4 of 6 agreed", "Settled in 3 payments") change in step. |
+| Statement | The group-chat problem in one paragraph that inks in as it scrolls. |
+| The route | Four stop cards (shared itinerary, re-planning and the vote, fair prices, splitting in taka) beside a pinned map whose legs draw in as each card arrives. Each card's photo flips to show notes. |
+| The rules | The real rules: more than half moves a stop, new times between 08:00 and 20:00, whole taka, capped price reports. |
+| Places | Five destination panels; the one under the pointer opens wide with a line about it. Stacked and open on touch screens. |
+| Arrive together | The Sajek sunset with the invite-code form (goes to `/join/<code>`). |
 
-The camera then pulls back out into the same salon at night (blue skylight, fireflies, Sajek now in the frame):
-"Your next trip starts here.", then **Watch again** and **Start a trip** (`/sign-up`). Scrolling on brings the day
-and the tea garden back, and the page wraps to the top unseen.
+Names, times and amounts on the page are an example trip and say so ("Example trip" in the hero). Invite codes in
+examples use the real 8-character format (`SYLHET26`).
 
 ## How it is built
 
-- `src/app/page.tsx` renders the static markup (ids and classes the engine looks up) and loads three stylesheets on
-  this page only. `src/components/landing/engine-loader.tsx` adds `public/js/hero3d.js` once the markup has hydrated.
-  React never re-renders that tree; the engine owns it from then on.
-- The engine is plain ES modules in `public/js/`, kept as close to the template as possible:
-  - `hero3d.js`: renderer, the painted end wall and frame, the lens, the glide, the dive, the film, the fireflies, the
-    interface, sound and the preloader;
-  - `hall.js`: the salon;
-  - `content3d.js`: every text, and where it stands on the timeline (film seconds, `at('ch1', 4.3)`).
-  - Jatra's edits to the template engine: the fireflies (the template's snow), the night glass, the preloader words ("Packing", "Boarding", "Arriving"), the console prefix, and Bangladesh's green
-    and red on the rail's progress line.
-- three.js r187 is vendored in `public/js/vendor/` (minified from the npm package, MIT licence alongside). It is not
-  an npm dependency.
-- `public/css/style.css` (desktop, 1440 grid sized by `--u`) and `hero3d-responsive.css` (phone 390, phone held
-  sideways, tablet 768, screens over 1680) are the template's. `public/css/jatra.css` adds the scroll length, the
-  no-WebGL note, the header links and the "Start a trip" button.
-- Every link out of the landing is a plain `<a>`, so app pages load with a full page load, without the engine and
-  its global styles.
-- `public/` is not linted (`eslint.config.mjs`).
+- `src/app/page.tsx`: a static Server Component (prerendered). Fonts are Schibsted Grotesk and JetBrains Mono from
+  `next/font`, scoped to the page through `--rl-sans` / `--rl-mono`. Photos come from `src/lib/covers.ts`.
+- `src/components/landing/route-landing.css`: every style, scoped under `.rl` so nothing reaches the app pages.
+  Palette: sage paper `#eef0e8`, forest ink `#0f2621`, one route orange `#ff8a1f`.
+- `src/components/landing/bangladesh-map.tsx`: the map. The outline is Natural Earth's 1:110m polygon (public domain)
+  smoothed with Catmull-Rom curves; the rivers (Padma, Jamuna, Meghna, Old Brahmaputra) and the route are
+  hand-placed by longitude and latitude. All paths are computed at build time. The route passes unnamed waypoints so it
+  stays on land (round Tripura, not through it). It also exports the keyframes for the progress line, built from where
+  each stop sits along the route, so the line and the SMIL `<animateMotion>` marker stay in step.
+- Two small Client Components: `flip-card.tsx` (turns on hover with a mouse, on tap or Enter everywhere, since iOS
+  never focuses a button on tap) and `join-code-form.tsx`.
 
-## Assets (`public/assets/`)
+## Motion
 
-- From the template, byte for byte: fonts (Cormorant Unicase, Geist, both OFL), the room's materials
-  (`hall/floor`, `marble`, `plaster`), the three ambient loops (`audio/`) and the cursor's cross.
-- Made for Jatra from `src/assets/photos` (Unsplash, credits in `CREDITS.md` there) by
-  `scripts/make-film.py`:
-  - `film/ch1-*.bin` (frames 0–242) and `ch2-*.bin` (242–501), at 1080p (`-hd`) and 720p (`-720`, phones). Each file
-    is a uint32 count, count + 1 uint32 byte offsets, then the WebP frames.
-  - `hall/painting.webp` is exactly film frame 0, and `hall/painting-night.webp` exactly frame 501. Frames 0–36 must
-    show exactly the part of the picture in the engine's `FILM_IN_PAINTING` table, because the engine lays them over the
-    framed picture.
-  - `hall/side-left.webp` and `side-right.webp` (side walls) and `paintings/` (card, rail, overlay).
-- `og.jpg`, the share card: `paintings/sylhet.webp` with the opening title, set in the landing's fonts.
-- If you change the film, keep the frame counts and the registration table. Re-time the texts in `content3d.js` to the
-  new shots, and raise the `?v=` numbers in `page.tsx` and `engine-loader.tsx`.
+- One 10 s loop drives the hero: the marker reaches stop *i* at 20% × *i*, waits 12%, then travels on. The pins, the
+  stop list and the cards use the same cycle, offset 2 s per stop.
+- Scroll-driven, where supported (`animation-timeline: view()`): stop cards tip up and wipe open, the statement inks
+  in, and with `timeline-scope` each leg of the pinned map draws while its card scrolls in. Without support everything
+  simply shows in its final state.
+- `prefers-reduced-motion` stops all of it, hides the marker and shows only the first hero card.
 
 ## Checking it
 
-- `/?q=0` fixes the best of the seven quality levels.
-- `__hero3d.pose(7, 20)` holds the camera mid-glide, `__hero3d.pose(39.5, 20)` shows the night salon with the closing
-  words, and `__hero3d.pose(null)` lets go. `__hero3d.shown` tells the part and the film frame on screen.
-- At 390 × 844 (touch) the phone layout loads the `-720` films; at 768 × 1024 the tablet layout.
-- Without WebGL 2 the page shows "This page needs WebGL 2."
+- Desktop at 1440 wide: the map pins beside the stop cards and fills leg by leg.
+- Phone at 375 wide: no sideways scroll, the map sits under the hero text with the card below it, cards flip on tap,
+  places are stacked.
 
 ## The rest of the app
 
