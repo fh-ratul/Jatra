@@ -264,9 +264,11 @@ export default function LandingPage() {
             <ul className="rl-rule-grid">
               {rules.map((rule) => (
                 <li key={rule.name} className="rl-reveal">
-                  <p className="rl-rule-value rl-mono">{rule.value}</p>
-                  <p className="rl-rule-name">{rule.name}</p>
-                  <p className="rl-rule-text">{rule.text}</p>
+                  <div className="rl-rule">
+                    <p className="rl-rule-value rl-mono">{rule.value}</p>
+                    <p className="rl-rule-name">{rule.name}</p>
+                    <p className="rl-rule-text">{rule.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
