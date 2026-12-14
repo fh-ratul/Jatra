@@ -194,7 +194,9 @@
 .rl-join input { width: 250px; min-width: 0; border: 0; background: transparent; color: var(--rl-bg); font: inherit; font-size: 16px; padding: 0 16px; outline: none; }
 .rl-join input::placeholder { color: rgba(238, 240, 232, 0.7); }
 .rl-join button { border: 0; min-height: 50px; background: var(--rl-route); color: var(--rl-ink); font: inherit; font-weight: 700; font-size: 16px; padding: 0 24px; border-radius: 999px; cursor: pointer; }
-.rl-join:focus-within { outline: 3px solid var(--rl-route); outline-offset: 3px; }
+/* One ring: the pill while typing, the button's own when it has focus (not both). */
+.rl-join input:focus-visible { outline: none; }
+.rl-join:has(input:focus) { outline: 3px solid var(--rl-route); outline-offset: 3px; }
 
 /* Footer */
 .rl-footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-block: 64px 44px; font-size: 13px; color: var(--rl-muted); }
