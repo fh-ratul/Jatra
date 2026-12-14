@@ -33,6 +33,9 @@ export function TripTabs({
         <TabsTrigger value="itinerary" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Itinerary
         </TabsTrigger>
+        <TabsTrigger value="book" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+          Book
+        </TabsTrigger>
         <TabsTrigger value="proposals" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
           Proposals
           {openProposals > 0 ? (

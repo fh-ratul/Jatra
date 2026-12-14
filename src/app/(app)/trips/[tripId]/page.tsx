@@ -5,13 +5,16 @@ import { cache, Suspense, ViewTransition } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PeopleStack } from "@/components/shared/person-avatar";
+import { OffersView } from "@/components/booking/offers-view";
 import { ExpensesView } from "@/components/expenses/expenses-view";
 import { ItineraryView } from "@/components/itinerary/itinerary-view";
 import { MembersView } from "@/components/members/members-view";
 import { ProposalsView } from "@/components/proposals/proposals-view";
 import { TripCover } from "@/components/trips/trip-cover";
 import { TripTabs } from "@/components/trips/trip-tabs";
+import { tripPlaces } from "@/lib/domain/trip-places";
 import { formatDateRange, roleLabel, tripDayCount } from "@/lib/format";
+import { getPriceIndex } from "@/lib/price-index";
 import { atLeast } from "@/lib/roles";
 import { getMe, serverApi } from "@/lib/server-api";
 import { parseTripTab } from "@/lib/trip-tabs";
@@ -65,7 +68,8 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
   const { tab } = await searchParams;
   await connection();
   // In parallel: the API answers 404 for a missing trip or a non-member, which shows not-found.
-  const [{ user: me }, trip] = await Promise.all([getMe(), getTrip(tripId)]);
+  // The price index is only for the fair-price badges on offers; the trip shows without it.
+  const [{ user: me }, trip, prices] = await Promise.all([getMe(), getTrip(tripId), getPriceIndex().catch(() => [])]);
   const now = new Date().toISOString();
   const initialTab = parseTripTab(tab);
   const dayCount = tripDayCount(trip.startDate, trip.endDate);
@@ -123,6 +127,14 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
               dayCount={dayCount}
               canEdit={canEdit}
               items={trip.items}
+            />
+          ),
+          book: (
+            <OffersView
+              tripId={trip.id}
+              tripStart={trip.startDate}
+              places={tripPlaces(trip.destination, trip.items.map((i) => i.location))}
+              prices={prices}
             />
           ),
           proposals: (
