@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,13 +14,20 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldMessage, nudge } from "@/components/shared/field-message";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 import { equalSplit } from "@/lib/domain/splits";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import type { Person, SplitType } from "@/lib/view-types";
+
+const copy: FieldCopy = {
+  "exp-desc": { valueMissing: "What was it for? A boat, dinner, the bus…" },
+  "exp-amount": { valueMissing: "How much was it?", patternMismatch: "Whole taka, at least ৳1" },
+};
 
 export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; members: Person[]; meId: string }) {
   const { run, pending } = useAction();
@@ -31,6 +38,9 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
   const [splitType, setSplitType] = useState<SplitType>("EQUAL");
   const [included, setIncluded] = useState<string[]>(members.map((m) => m.id));
   const [custom, setCustom] = useState<Record<string, string>>({});
+  const [splitChecked, setSplitChecked] = useState(false);
+  const fields = useFieldMessages(copy);
+  const splitRef = useRef<HTMLFieldSetElement>(null);
 
   const amount = Number.parseInt(amountText, 10) || 0;
   const participants = members.filter((m) => included.includes(m.id));
@@ -38,10 +48,14 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
   const equalById = new Map(equalSplit(amount, participants.map((p) => p.id)).map((s) => [s.userId, s.amount]));
   const customTotal = members.reduce((sum, m) => sum + (Number.parseInt(custom[m.id] ?? "", 10) || 0), 0);
   const customDiff = amount - customTotal;
-  const valid =
-    description.trim().length > 0 &&
-    amount > 0 &&
-    (splitType === "EQUAL" ? participants.length > 0 : customDiff === 0);
+  const splitProblem =
+    splitType === "EQUAL"
+      ? participants.length === 0
+        ? "Pick at least one person to share it"
+        : null
+      : amount > 0 && customDiff !== 0
+        ? "Make the shares add up to the total"
+        : null;
 
   function reset() {
     setDescription("");
@@ -50,11 +64,19 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
     setSplitType("EQUAL");
     setIncluded(members.map((m) => m.id));
     setCustom({});
+    setSplitChecked(false);
+    fields.reset();
   }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!valid) return;
+    const fieldsOk = fields.guard();
+    setSplitChecked(true);
+    if (!fieldsOk) return;
+    if (splitProblem) {
+      nudge(splitRef.current);
+      return;
+    }
     const common = { description: description.trim(), amount, paidById };
     const body =
       splitType === "EQUAL"
@@ -75,12 +97,21 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) {
+          fields.reset();
+          setSplitChecked(false);
+        }
+      }}
+    >
       <DialogTrigger render={<Button size="sm" />}>
         <Plus /> Add expense
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form {...fields.formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Add an expense</DialogTitle>
             <DialogDescription>Amounts are in whole taka.</DialogDescription>
@@ -95,7 +126,9 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Boat at Ratargul"
+              {...fields.describe("exp-desc")}
             />
+            {fields.message("exp-desc")}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
@@ -104,12 +137,14 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
                 id="exp-amount"
                 required
                 inputMode="numeric"
-                pattern="[0-9]*"
+                pattern="[1-9][0-9]*"
                 value={amountText}
                 onChange={(e) => setAmountText(e.target.value.replace(/\D/g, ""))}
                 placeholder="1200"
                 className="tabular-nums"
+                {...fields.describe("exp-amount")}
               />
+              {fields.message("exp-amount")}
             </div>
             <div className="space-y-2">
               <Label htmlFor="exp-paid-by">Paid by</Label>
@@ -122,7 +157,7 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
             </div>
           </div>
 
-          <fieldset className="space-y-3">
+          <fieldset ref={splitRef} className="space-y-3" aria-describedby="exp-split-message">
             <legend className="text-sm font-medium">Split</legend>
             <div className="inline-flex rounded-lg bg-muted p-[3px]" role="radiogroup">
               {(["EQUAL", "CUSTOM"] as const).map((type) => (
@@ -192,10 +227,18 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
                     : `${formatBDT(-customDiff)} over the total`}
               </p>
             ) : null}
+            {/* Custom splits already say how far off they are, just above. */}
+            {splitChecked && splitProblem && splitType === "EQUAL" ? (
+              <FieldMessage id="exp-split-message" tone="error">
+                {splitProblem}
+              </FieldMessage>
+            ) : (
+              <span id="exp-split-message" hidden />
+            )}
           </fieldset>
 
           <DialogFooter>
-            <Button type="submit" disabled={!valid || pending}>
+            <Button type="submit" disabled={pending}>
               Add expense
             </Button>
           </DialogFooter>

@@ -19,6 +19,8 @@ import { formatDuration, listingCopy } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
 import type { ListingView, PriceStatView, ProviderType } from "@/lib/view-types";
 import { PriceHint } from "@/components/operator/price-hint";
+import { FieldMessage } from "@/components/shared/field-message";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 
 type Field = "title" | "fromPlace" | "place" | "price" | "capacity" | "durationMinutes" | "description";
 
@@ -28,10 +30,22 @@ const fieldOf: Record<string, Field> = { durationHours: "durationMinutes", durat
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="text-xs text-destructive">
+    <FieldMessage key={message.replace(/\d+/g, "#")} id={id} tone="error">
       {message}
-    </p>
+    </FieldMessage>
   );
+}
+
+/** Wording for the browser's checks, by input name, in this operator's terms. */
+function fieldCopy(type: ProviderType): FieldCopy {
+  const copy = listingCopy[type];
+  return {
+    title: { valueMissing: "Give it a title travellers will recognise" },
+    fromPlace: { valueMissing: "Where does it leave from?" },
+    place: { valueMissing: type === "TRANSPORT" ? "Where does it go?" : "Where is it?" },
+    price: { valueMissing: `Set a price per ${copy.unit}`, money: true },
+    capacity: { valueMissing: `How many ${copy.capacityNoun[1]}?` },
+  };
 }
 
 /** aria wiring for an input whose error lives in `<FieldError id={`${id}-error`}>`. */
@@ -72,6 +86,10 @@ export function ListingFormDialog({
     price: listing?.price ?? 0,
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const checks = useFieldMessages(fieldCopy(type));
+  // The browser's checks win over the API's (they're about what's in the box right now).
+  const shown: Partial<Record<Field, string>> = { ...errors };
+  for (const [name, message] of Object.entries(checks.errors)) shown[fieldOf[name] ?? (name as Field)] = message;
   const [minutes, setMinutes] = useState<number | null>(listing?.durationMinutes ?? null);
   const copy = listingCopy[type];
   const editing = listing !== undefined;
@@ -92,6 +110,7 @@ export function ListingFormDialog({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!checks.guard()) return;
     const form = new FormData(event.currentTarget);
     const body = {
       title: String(form.get("title") ?? ""),
@@ -118,6 +137,7 @@ export function ListingFormDialog({
 
   function close() {
     setErrors({});
+    checks.reset();
     onOpenChange(false);
   }
 
@@ -127,8 +147,12 @@ export function ListingFormDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <form
+          ref={checks.formProps.ref}
+          noValidate
           onSubmit={onSubmit}
+          onChange={checks.formProps.onChange}
           onInput={(e) => {
+            checks.formProps.onInput();
             const { name, value } = e.target as HTMLInputElement;
             clearError(name);
             if (name === "fromPlace" || name === "place") setWatched((w) => ({ ...w, [name]: value }));
@@ -155,9 +179,9 @@ export function ListingFormDialog({
               maxLength={80}
               defaultValue={listing?.title}
               placeholder={copy.titlePlaceholder}
-              {...invalid("l-title", errors.title)}
+              {...invalid("l-title", shown.title)}
             />
-            <FieldError id="l-title-error" message={errors.title} />
+            <FieldError id="l-title-error" message={shown.title} />
           </div>
 
           <div className={transport ? "grid gap-3 sm:grid-cols-2" : undefined}>
@@ -171,9 +195,9 @@ export function ListingFormDialog({
                   maxLength={60}
                   defaultValue={listing?.fromPlace ?? ""}
                   placeholder="Dhaka"
-                  {...invalid("l-from", errors.fromPlace)}
+                  {...invalid("l-from", shown.fromPlace)}
                 />
-                <FieldError id="l-from-error" message={errors.fromPlace} />
+                <FieldError id="l-from-error" message={shown.fromPlace} />
               </div>
             ) : null}
             <div className="space-y-2">
@@ -186,9 +210,9 @@ export function ListingFormDialog({
                 maxLength={60}
                 defaultValue={listing?.place}
                 placeholder={transport ? "Sylhet" : type === "STAY" ? "Srimangal" : "Jaflong"}
-                {...invalid("l-place", errors.place)}
+                {...invalid("l-place", shown.place)}
               />
-              <FieldError id="l-place-error" message={errors.place} />
+              <FieldError id="l-place-error" message={shown.place} />
             </div>
           </div>
 
@@ -206,9 +230,9 @@ export function ListingFormDialog({
                 step={1}
                 defaultValue={listing?.price}
                 placeholder="1450"
-                {...invalid("l-price", errors.price)}
+                {...invalid("l-price", shown.price)}
               />
-              <FieldError id="l-price-error" message={errors.price} />
+              <FieldError id="l-price-error" message={shown.price} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="l-capacity">{copy.capacityLabel}</Label>
@@ -223,10 +247,10 @@ export function ListingFormDialog({
                 step={1}
                 defaultValue={listing?.capacity}
                 placeholder={String(Math.min(36, CAPACITY_MAX[type]))}
-                {...invalid("l-capacity", errors.capacity)}
+                {...invalid("l-capacity", shown.capacity)}
               />
-              {errors.capacity ? (
-                <FieldError id="l-capacity-error" message={errors.capacity} />
+              {shown.capacity ? (
+                <FieldError id="l-capacity-error" message={shown.capacity} />
               ) : (
                 <p className="text-xs text-muted-foreground">Up to {CAPACITY_MAX[type]}</p>
               )}
@@ -254,7 +278,7 @@ export function ListingFormDialog({
                   className="w-20"
                   defaultValue={listing?.durationMinutes != null ? Math.floor(listing.durationMinutes / 60) : ""}
                   onChange={(e) => setMinutes(minutesFrom(new FormData(e.currentTarget.form ?? undefined)))}
-                  {...invalid("l-duration", errors.durationMinutes)}
+                  {...invalid("l-duration", shown.durationMinutes)}
                 />
                 <span className="text-sm text-muted-foreground">h</span>
                 <Input
@@ -268,12 +292,12 @@ export function ListingFormDialog({
                   className="w-20"
                   defaultValue={listing?.durationMinutes != null ? listing.durationMinutes % 60 : ""}
                   onChange={(e) => setMinutes(minutesFrom(new FormData(e.currentTarget.form ?? undefined)))}
-                  {...invalid("l-duration", errors.durationMinutes)}
+                  {...invalid("l-duration", shown.durationMinutes)}
                 />
                 <span className="text-sm text-muted-foreground">min</span>
               </div>
-              {errors.durationMinutes ? (
-                <FieldError id="l-duration-error" message={errors.durationMinutes} />
+              {shown.durationMinutes ? (
+                <FieldError id="l-duration-error" message={shown.durationMinutes} />
               ) : (
                 <p className="text-xs text-muted-foreground">
                   {minutes ? `${formatDuration(minutes)} · ` : ""}
@@ -292,9 +316,9 @@ export function ListingFormDialog({
               maxLength={500}
               defaultValue={listing?.description ?? ""}
               placeholder={transport ? "Reclining seats, one tea stop. Boards at Sayedabad" : "What's included, what to bring"}
-              {...invalid("l-description", errors.description)}
+              {...invalid("l-description", shown.description)}
             />
-            <FieldError id="l-description-error" message={errors.description} />
+            <FieldError id="l-description-error" message={shown.description} />
           </div>
 
           <DialogFooter>

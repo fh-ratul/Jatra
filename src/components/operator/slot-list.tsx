@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFieldMessages } from "@/components/shared/use-field-messages";
 import { ToneBadge } from "@/components/shared/badges";
 import { api, fieldErrors } from "@/lib/api";
 import { CAPACITY_MAX, PRICE_MAX } from "@/lib/domain/listing-limits";
@@ -64,10 +65,24 @@ function ChangeSlotDialog({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const copy = listingCopy[listing.type];
   const slot = state.slot;
+  const booked = slot?.booked ?? 0;
+  const checks = useFieldMessages({
+    price: { valueMissing: `Set a price per ${copy.unit}`, money: true },
+    capacity: {
+      valueMissing: `How many ${copy.capacityNoun[1]}?`,
+      ...(booked > 0 ? { rangeUnderflow: `${plural(booked, copy.capacityNoun)} already booked, so at least ${booked}` } : {}),
+    },
+  });
+
+  function close() {
+    checks.reset();
+    setErrors({});
+    onClose();
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!slot) return;
+    if (!slot || !checks.guard()) return;
     const form = new FormData(event.currentTarget);
     const capacity = Number(form.get("capacity"));
     const price = Number(form.get("price"));
@@ -75,19 +90,24 @@ function ChangeSlotDialog({
       ...(capacity !== slot.capacity ? { capacity } : {}),
       ...(price !== slot.price ? { price } : {}),
     };
-    if (Object.keys(body).length === 0) return onClose();
+    if (Object.keys(body).length === 0) return close();
     setErrors({});
     const saved = await run(
       () => api<SlotView>(`/api/operator/listings/${listing.id}/slots/${slot.id}`, { method: "PATCH", body }),
       { success: "Saved", onError: (e) => setErrors(fieldErrors(e)) },
     );
-    if (saved) onClose();
+    if (saved) close();
   }
 
   return (
-    <Dialog open={state.open} onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog
+      open={state.open}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
       <DialogContent className="sm:max-w-md">
-        <form key={state.key} onSubmit={onSubmit} className="space-y-4">
+        <form key={state.key} {...checks.formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Change this {copy.slotNoun[0]}</DialogTitle>
             <DialogDescription>
@@ -110,9 +130,10 @@ function ChangeSlotDialog({
                 max={PRICE_MAX}
                 step={1}
                 defaultValue={slot?.price}
-                aria-invalid={errors.price ? true : undefined}
+                {...checks.describe("price")}
+                aria-invalid={checks.errors.price || errors.price ? true : undefined}
               />
-              {errors.price ? <p className="text-xs text-destructive">{errors.price}</p> : null}
+              {checks.message("price", errors.price)}
             </div>
             <div className="space-y-2">
               <Label htmlFor="slot-capacity">{copy.capacityLabel}</Label>
@@ -126,13 +147,14 @@ function ChangeSlotDialog({
                 max={CAPACITY_MAX[listing.type]}
                 step={1}
                 defaultValue={slot?.capacity}
-                aria-invalid={errors.capacity ? true : undefined}
+                {...checks.describe("capacity")}
+                aria-invalid={checks.errors.capacity || errors.capacity ? true : undefined}
               />
-              {errors.capacity ? <p className="text-xs text-destructive">{errors.capacity}</p> : null}
+              {checks.message("capacity", errors.capacity)}
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
+            <Button type="button" variant="ghost" onClick={close}>
               Cancel
             </Button>
             <Button type="submit" disabled={pending}>
