@@ -161,12 +161,24 @@
 .rl-rules .rl-section-head p { color: #b7c4bf; }
 .rl-big { margin: 0; font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: 0.95; letter-spacing: -0.05em; max-width: 640px; }
 .rl-rule-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 52px 0 0; padding: 0; list-style: none; }
-.rl-rule-grid li { padding: 28px; border-radius: 24px; background: rgba(238, 240, 232, 0.05); border: 1px solid rgba(238, 240, 232, 0.12); transition: background 0.5s, transform 0.6s var(--rl-ease); }
-.rl-rule-grid li:hover { background: rgba(255, 138, 31, 0.14); transform: translateY(-8px); }
-.rl-rule-grid p { margin: 0; }
-.rl-rule-value { font-size: 44px; color: var(--rl-route); }
+.rl-rule-grid li { display: flex; }
+/* The li carries the scroll reveal (an animation owns its transform), so hover moves this inner card. */
+.rl-rule { position: relative; flex: 1; padding: 28px 28px 44px; border-radius: 24px; background: rgba(238, 240, 232, 0.05); border: 1px solid rgba(238, 240, 232, 0.12); transition: transform 0.6s var(--rl-ease), opacity 0.4s var(--rl-ease), background-color 0.4s, border-color 0.4s; }
+.rl-rule p { margin: 0; }
+.rl-rule-value { font-size: 44px; color: var(--rl-route); transition: transform 0.6s var(--rl-ease); }
 .rl-rule-name { margin-top: 34px !important; font-weight: 700; font-size: 19px; }
-.rl-rule-text { margin-top: 8px !important; font-size: 15px; line-height: 1.5; color: #b7c4bf; }
+.rl-rule-text { margin-top: 8px !important; font-size: 15px; line-height: 1.5; color: #b7c4bf; transition: color 0.4s; }
+/* A dotted leg of the route draws along the bottom, then its stop appears. */
+.rl-rule::before { content: ""; position: absolute; left: 28px; right: 42px; bottom: 22px; height: 4px; background: radial-gradient(circle, var(--rl-route) 1.6px, transparent 2px) 0 50% / 10px 4px repeat-x; transform: scaleX(0); transform-origin: left; transition: transform 0.55s var(--rl-ease); }
+.rl-rule::after { content: ""; position: absolute; right: 26px; bottom: 16px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--rl-route); background: var(--rl-ink); transform: scale(0); transition: transform 0.35s var(--rl-ease); }
+@media (hover: hover) {
+  .rl-rule:hover { transform: translateY(-6px); background-color: rgba(238, 240, 232, 0.08); border-color: rgba(255, 138, 31, 0.55); }
+  .rl-rule:hover .rl-rule-value { transform: translateX(6px); }
+  .rl-rule:hover .rl-rule-text { color: #dfe6e2; }
+  .rl-rule:hover::before { transform: scaleX(1); }
+  .rl-rule:hover::after { transform: scale(1); transition-delay: 0.3s; }
+  .rl-rule-grid:has(.rl-rule:hover) .rl-rule:not(:hover) { opacity: 0.55; }
+}
 
 /* Places */
 .rl-places { padding-block: 120px 100px; }
