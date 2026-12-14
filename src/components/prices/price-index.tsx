@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 import { ToneBadge } from "@/components/shared/badges";
 import { DAILY_REPORT_LIMIT as DAILY_LIMIT, LOW_CONFIDENCE_COUNT as LOW_CONFIDENCE, judgeQuote } from "@/lib/domain/price-stats";
 import { api } from "@/lib/api";
@@ -118,14 +119,22 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
   );
 }
 
+const reportCopy: FieldCopy = {
+  itemName: { valueMissing: "What did you pay for? Like CNG Sylhet to Jaflong" },
+  location: { valueMissing: "Where was it?" },
+  amount: { valueMissing: "How much did you pay?", patternMismatch: "Whole taka, at least ৳1", money: true },
+};
+
 function ReportPriceDialog({ usedToday }: { usedToday: number }) {
   const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<PriceCategory>("TRANSPORT");
   const left = Math.max(0, DAILY_LIMIT - usedToday);
+  const { formProps, guard, reset, describe, message } = useFieldMessages(reportCopy);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!guard()) return;
     const form = Object.fromEntries(new FormData(event.currentTarget));
     const saved = await run(() => api("/api/prices", { body: { ...form, category } }), {
       success: `Thanks, ${String(form.itemName)} is in the index`,
@@ -134,12 +143,18 @@ function ReportPriceDialog({ usedToday }: { usedToday: number }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) reset();
+      }}
+    >
       <DialogTrigger render={<Button className="h-9 px-3.5" />}>
         <Plus /> Report a price
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form {...formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Report what you paid</DialogTitle>
             <DialogDescription>
@@ -152,16 +167,27 @@ function ReportPriceDialog({ usedToday }: { usedToday: number }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="rp-item">Item</Label>
-            <Input id="rp-item" name="itemName" required maxLength={80} placeholder="CNG Sylhet to Jaflong" />
+            <Input id="rp-item" name="itemName" required maxLength={80} placeholder="CNG Sylhet to Jaflong" {...describe("itemName")} />
+            {message("itemName")}
           </div>
           <div className="grid grid-cols-[1fr_8rem] gap-3">
             <div className="space-y-2">
               <Label htmlFor="rp-location">Location</Label>
-              <Input id="rp-location" name="location" required maxLength={80} placeholder="Sylhet" />
+              <Input id="rp-location" name="location" required maxLength={80} placeholder="Sylhet" {...describe("location")} />
+              {message("location")}
             </div>
             <div className="space-y-2">
               <Label htmlFor="rp-amount">Paid (৳)</Label>
-              <Input id="rp-amount" name="amount" required inputMode="numeric" pattern="[0-9]+" className="tabular-nums" />
+              <Input
+                id="rp-amount"
+                name="amount"
+                required
+                inputMode="numeric"
+                pattern="[1-9][0-9]*"
+                className="tabular-nums"
+                {...describe("amount")}
+              />
+              {message("amount")}
             </div>
           </div>
           <DialogFooter>

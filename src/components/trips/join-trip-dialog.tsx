@@ -15,23 +15,30 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
+
+const copy: FieldCopy = {
+  "invite-code": { valueMissing: "Type the code the trip owner sent you" },
+};
 
 export function JoinTripDialog() {
   const router = useRouter();
   const [code, setCode] = useState("");
+  const { formProps, guard, reset, describe, message } = useFieldMessages(copy);
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!guard()) return;
     router.push(`/join/${encodeURIComponent(code.trim().toUpperCase())}`);
   }
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={(open) => !open && reset()}>
       <DialogTrigger render={<Button variant="outline" className="h-9 px-3.5" />}>
         <Ticket /> Join with code
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form {...formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Join a trip</DialogTitle>
             <DialogDescription>Enter the 8-character code a trip owner shared with you</DialogDescription>
@@ -48,7 +55,9 @@ export function JoinTripDialog() {
               placeholder="SYLHET26"
               className="font-mono tracking-widest uppercase"
               autoComplete="off"
+              {...describe("invite-code")}
             />
+            {message("invite-code")}
           </div>
           <DialogFooter>
             <Button type="submit">Continue</Button>

@@ -14,18 +14,28 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAction } from "@/lib/use-action";
+
+const copy: FieldCopy = {
+  name: { valueMissing: "Give the trip a name, like Sylhet Getaway" },
+  destination: { valueMissing: "Where are you headed?" },
+  startDate: { valueMissing: "When does it start?" },
+  endDate: { valueMissing: "When does it end?", rangeUnderflow: "It can't end before it starts" },
+};
 
 export function CreateTripDialog() {
   const router = useRouter();
   const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
   const [start, setStart] = useState("");
+  const { formProps, guard, reset, describe, message } = useFieldMessages(copy);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!guard()) return;
     const form = Object.fromEntries(new FormData(event.currentTarget));
     const trip = await run(() => api<{ id: string }>("/api/trips", { body: form }), {
       success: `Created “${String(form.name)}”. Add your first stops and invite the group`,
@@ -37,23 +47,31 @@ export function CreateTripDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) reset();
+      }}
+    >
       <DialogTrigger render={<Button className="h-9 px-3.5" />}>
         <Plus /> New trip
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form {...formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Plan a new trip</DialogTitle>
             <DialogDescription>You&apos;ll be the owner. Invite your group once it&apos;s created</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="trip-name">Trip name</Label>
-            <Input id="trip-name" name="name" required maxLength={80} placeholder="Sylhet Getaway" />
+            <Input id="trip-name" name="name" required maxLength={80} placeholder="Sylhet Getaway" {...describe("name")} />
+            {message("name")}
           </div>
           <div className="space-y-2">
             <Label htmlFor="trip-destination">Destination</Label>
-            <Input id="trip-destination" name="destination" required maxLength={80} placeholder="Sylhet" />
+            <Input id="trip-destination" name="destination" required maxLength={80} placeholder="Sylhet" {...describe("destination")} />
+            {message("destination")}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
@@ -65,11 +83,14 @@ export function CreateTripDialog() {
                 required
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
+                {...describe("startDate")}
               />
+              {message("startDate")}
             </div>
             <div className="space-y-2">
               <Label htmlFor="trip-end">Ends</Label>
-              <Input id="trip-end" name="endDate" type="date" required min={start || undefined} />
+              <Input id="trip-end" name="endDate" type="date" required min={start || undefined} {...describe("endDate")} />
+              {message("endDate")}
             </div>
           </div>
           <DialogFooter>
