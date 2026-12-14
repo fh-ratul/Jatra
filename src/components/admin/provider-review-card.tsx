@@ -15,6 +15,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ProviderStatusBadge } from "@/components/shared/badges";
+import { FieldMessage } from "@/components/shared/field-message";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 import { api } from "@/lib/api";
 import { formatBdPhone, formatShortDate, providerTypeLabel } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
@@ -33,25 +35,37 @@ function SuspendDialog({ provider }: { provider: AdminProviderView }) {
   const [reason, setReason] = useState("");
   const declining = provider.status === "PENDING";
   const verb = declining ? "Decline" : "Suspend";
-  const tooShort = reason.trim().length < MIN_REASON;
+  const field = `reason-${provider.id}`;
+  const copy: FieldCopy = {
+    [field]: { valueMissing: `Tell ${provider.name} why, so they can fix it`, tooShort: `A few more words, at least ${MIN_REASON} characters` },
+  };
+  const { formProps, guard, reset, describe, message, errors } = useFieldMessages(copy);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!guard()) return;
     const done = await run(() => review(provider.id, "SUSPEND", reason.trim()), {
       success: `${provider.name} ${declining ? "declined" : "suspended"}. The owner has been told why`,
     });
     if (done === undefined) return;
     setOpen(false);
     setReason("");
+    reset();
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) reset();
+      }}
+    >
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         <Ban /> {verb}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form {...formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
               {verb} {provider.name}?
@@ -67,19 +81,28 @@ function SuspendDialog({ provider }: { provider: AdminProviderView }) {
             <Textarea
               id={`reason-${provider.id}`}
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              // Spaces alone don't count as a reason.
+              onChange={(e) => setReason(e.target.value.trimStart())}
               rows={3}
+              minLength={MIN_REASON}
               maxLength={300}
               required
+              {...describe(field)}
               placeholder="The phone number doesn't answer; please check it"
             />
-            <p className="text-xs text-muted-foreground">At least {MIN_REASON} characters</p>
+            {errors[field] ? (
+              message(field)
+            ) : (
+              <FieldMessage id={`${field}-message`} tone="hint">
+                At least {MIN_REASON} characters
+              </FieldMessage>
+            )}
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={pending || tooShort}>
+            <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? `${verb === "Decline" ? "Declining" : "Suspending"}…` : verb}
             </Button>
           </DialogFooter>

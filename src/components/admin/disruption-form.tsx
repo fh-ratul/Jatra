@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SimpleSelect } from "@/components/shared/simple-select";
+import { useFieldMessages, type FieldCopy } from "@/components/shared/use-field-messages";
 import { api } from "@/lib/api";
 import { disruptionLabel } from "@/lib/format";
 import { useAction } from "@/lib/use-action";
@@ -28,14 +29,22 @@ function summary(location: string, r: Result) {
   return `Posted for ${location}: ${stops} in ${trips} now have a new time up for a vote`;
 }
 
+const copy: FieldCopy = {
+  location: { valueMissing: "Which place? Stops whose location contains it are affected" },
+  startDate: { valueMissing: "When does it start?" },
+  endDate: { valueMissing: "When does it end?", rangeUnderflow: "It can't end before it starts" },
+};
+
 export function DisruptionForm() {
   const { run, pending } = useAction();
   const [type, setType] = useState<DisruptionType>("WEATHER");
   const [severity, setSeverity] = useState<Severity>("MEDIUM");
   const [start, setStart] = useState("");
+  const { formProps, guard, reset, describe, message } = useFieldMessages(copy);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!guard()) return;
     const formEl = event.currentTarget;
     const form = Object.fromEntries(new FormData(formEl));
     const location = String(form.location);
@@ -45,10 +54,11 @@ export function DisruptionForm() {
     if (!result) return;
     formEl.reset();
     setStart("");
+    reset();
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5">
+    <form {...formProps} onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5">
       <div className="space-y-1">
         <h2 className="font-medium">Post a disruption</h2>
         <p className="text-sm text-muted-foreground">
@@ -57,16 +67,27 @@ export function DisruptionForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="d-location">Place</Label>
-        <Input id="d-location" name="location" required maxLength={80} placeholder="Jaflong" />
+        <Input id="d-location" name="location" required maxLength={80} placeholder="Jaflong" {...describe("location")} />
+        {message("location")}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="d-start">From</Label>
-          <Input id="d-start" name="startDate" type="date" required value={start} onChange={(e) => setStart(e.target.value)} />
+          <Input
+            id="d-start"
+            name="startDate"
+            type="date"
+            required
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            {...describe("startDate")}
+          />
+          {message("startDate")}
         </div>
         <div className="space-y-2">
           <Label htmlFor="d-end">To</Label>
-          <Input id="d-end" name="endDate" type="date" required min={start || undefined} />
+          <Input id="d-end" name="endDate" type="date" required min={start || undefined} {...describe("endDate")} />
+          {message("endDate")}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">

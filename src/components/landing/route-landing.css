@@ -202,6 +202,11 @@
 .rl-arrive-body { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; padding: 56px; color: var(--rl-bg); }
 .rl-arrive-body p { margin: 0; font-size: 13px; color: var(--rl-route-light); }
 .rl-arrive-body h2 { margin: 14px 0 0; font-weight: 800; font-size: clamp(56px, 7vw, 96px); line-height: 0.9; letter-spacing: -0.06em; }
+.rl-join-wrap { display: flex; flex-direction: column; gap: 12px; }
+.rl-arrive-body .rl-join-msg { display: flex; align-items: center; gap: 8px; padding-left: 18px; font-size: 14px; font-weight: 500; color: var(--rl-route-light); animation: rl-msg-in 0.25s var(--rl-ease) both; }
+.rl-join-msg svg { width: 16px; height: 16px; flex: none; }
+.rl-join[data-invalid] { border-color: rgba(255, 138, 31, 0.7); }
+@keyframes rl-msg-in { from { opacity: 0; transform: translateY(-4px); } }
 .rl-join { display: flex; gap: 8px; padding: 8px; border-radius: 999px; background: rgba(238, 240, 232, 0.14); border: 1px solid rgba(238, 240, 232, 0.28); backdrop-filter: blur(16px); }
 .rl-join input { width: 250px; min-width: 0; border: 0; background: transparent; color: var(--rl-bg); font: inherit; font-size: 16px; padding: 0 16px; outline: none; }
 .rl-join input::placeholder { color: rgba(238, 240, 232, 0.7); }
@@ -278,7 +283,7 @@
   .rl-cta .rl-btn { flex: 1 1 100%; }
   .rl-stop { padding: 22px; border-radius: 26px; }
   .rl-rule-grid { grid-template-columns: minmax(0, 1fr); }
-  .rl-join { width: 100%; }
+  .rl-join-wrap, .rl-join { width: 100%; }
   .rl-join input { width: auto; flex: 1; }
   .rl-map-name { font-size: 22px; }
   .rl-map-coords { display: none; }
