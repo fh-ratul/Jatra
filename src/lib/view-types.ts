@@ -199,5 +199,28 @@ export type SlotView = {
   status: SlotStatus;
 };
 
+/** A slot a traveller can book during a trip (trip search). */
+export type OfferView = {
+  slotId: string;
+  listingId: string;
+  title: string;
+  description: string | null;
+  type: ProviderType;
+  operatorName: string;
+  /** Transport only. */
+  fromPlace: string | null;
+  place: string;
+  /** ISO instant. */
+  startsAt: string;
+  /** 1-based trip day and "HH:mm", both on the Dhaka clock. */
+  day: number;
+  time: string;
+  /** Null for stays (one night). */
+  durationMinutes: number | null;
+  /** Whole BDT per seat, room-night or person. */
+  price: number;
+  seatsLeft: number;
+};
+
 /** What creating slots from a weekly schedule did. */
 export type SlotScheduleResult = { created: number; skippedPast: number; skippedExisting: number };
