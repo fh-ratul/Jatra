@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldMessage, nudge } from "@/components/shared/field-message";
 import { api, ApiError } from "@/lib/api";
+import {
+  authProblems,
+  fieldProblem,
+  PASSWORD_MIN,
+  passwordShortfall,
+  type AuthField,
+  type AuthValues,
+} from "@/lib/domain/auth-validation";
 
 const demoAccounts = [
   { email: "admin@jatra.test", label: "Admin" },
@@ -23,21 +32,51 @@ function nextPath() {
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [values, setValues] = useState<AuthValues>({ name: "", email: "", password: "" });
+  // Fields that show their problem live: all of them after a submit, the email once left half-typed.
+  const [checked, setChecked] = useState<Set<AuthField>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const isSignUp = mode === "sign-up";
+  const { name, email, password } = values;
+
+  const problem = (field: AuthField) => (checked.has(field) ? fieldProblem(mode, field, values) : null);
+
+  function update(field: AuthField, value: string) {
+    setValues((current) => ({ ...current, [field]: value }));
+    setError(null);
+  }
+
+  function fieldProps(field: AuthField) {
+    const invalid = problem(field) !== null;
+    return {
+      id: field,
+      name: field,
+      value: values[field],
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => update(field, e.target.value),
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": `${field}-message`,
+    };
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    const problems = authProblems(mode, values);
+    const first = (Object.keys(problems) as AuthField[])[0];
+    if (first) {
+      setChecked(new Set(["name", "email", "password"]));
+      const input = formRef.current?.querySelector<HTMLInputElement>(`#${first}`) ?? null;
+      input?.focus();
+      nudge(input);
+      return;
+    }
     setPending(true);
-    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
     try {
       // The API sets the httpOnly token cookie on this (proxied, same-origin) response.
       await api(isSignUp ? "/api/auth/sign-up" : "/api/auth/sign-in", {
-        body: isSignUp ? { name, email, password } : { email, password },
+        body: isSignUp ? { name: name.trim(), email: email.trim(), password } : { email: email.trim(), password },
       });
     } catch (authError) {
       setPending(false);
@@ -63,39 +102,40 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-4 [&_input]:h-10 [&_input]:rounded-[10px] [&_input]:px-3 [&_input]:text-[15px]">
+      <form ref={formRef} noValidate onSubmit={onSubmit} className="space-y-4 [&_input]:h-10 [&_input]:rounded-[10px] [&_input]:px-3 [&_input]:text-[15px]">
         {isSignUp ? (
           <div className="space-y-2">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" autoComplete="name" required placeholder="Rahim Uddin" />
+            <Input {...fieldProps("name")} autoComplete="name" placeholder="Rahim Uddin" />
+            <Message id="name-message" problem={problem("name")} />
           </div>
         ) : null}
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
-            id="email"
-            name="email"
+            {...fieldProps("email")}
             type="email"
+            inputMode="email"
             autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => email.trim() && setChecked((c) => new Set(c).add("email"))}
             placeholder="you@example.com"
           />
+          <Message id="email-message" problem={problem("email")} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <Input
-            id="password"
-            name="password"
+            {...fieldProps("password")}
             type="password"
             autoComplete={isSignUp ? "new-password" : "current-password"}
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
           />
-          {isSignUp ? <p className="text-xs text-muted-foreground">At least 8 characters</p> : null}
+          {problem("password") ? (
+            <Message id="password-message" problem={problem("password")} />
+          ) : isSignUp ? (
+            <PasswordProgress id="password-message" password={password} />
+          ) : (
+            <Message id="password-message" problem={null} />
+          )}
         </div>
         {error ? (
           <p role="alert" className="rounded-[10px] bg-destructive/8 px-3 py-2 text-sm text-destructive">
@@ -123,8 +163,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
                 key={a.email}
                 type="button"
                 onClick={() => {
-                  setEmail(a.email);
-                  setPassword("Password123!");
+                  setValues((v) => ({ ...v, email: a.email, password: "Password123!" }));
+                  setChecked(new Set());
+                  setError(null);
                 }}
                 className="pressable rounded-md border bg-background px-2.5 py-1 text-xs hover:border-accent/40 hover:text-accent"
               >
@@ -135,5 +176,37 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** The field's problem, or an empty anchor so aria-describedby always resolves. */
+function Message({ id, problem }: { id: string; problem: string | null }) {
+  if (!problem) return <span id={id} hidden />;
+  return (
+    // A new kind of problem slides in; a countdown ("5 more to go") just updates.
+    <FieldMessage key={problem.replace(/\d+/g, "#")} id={id} tone="error">
+      {problem}
+    </FieldMessage>
+  );
+}
+
+/** Counts down to a long-enough password, then says so. */
+function PasswordProgress({ id, password }: { id: string; password: string }) {
+  const left = passwordShortfall(password);
+  if (!password) {
+    return (
+      <FieldMessage id={id} tone="hint">
+        At least {PASSWORD_MIN} characters
+      </FieldMessage>
+    );
+  }
+  return left > 0 ? (
+    <FieldMessage key="hint" id={id} tone="hint">
+      {left} more to go
+    </FieldMessage>
+  ) : (
+    <FieldMessage key="ok" id={id} tone="ok">
+      Long enough
+    </FieldMessage>
   );
 }
