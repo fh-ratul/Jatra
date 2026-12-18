@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense, ViewTransition } from "react";
 import { Bell, MapPinPlus, UserPlus, Vote } from "lucide-react";
+import { AdminHome } from "@/components/admin/admin-home";
 import { PlaceIdeas } from "@/components/dashboard/place-ideas";
 import { WaitingOnYou, type Nudge } from "@/components/dashboard/waiting-on-you";
 import { CreateTripDialog } from "@/components/trips/create-trip-dialog";
@@ -12,7 +13,7 @@ import { dhakaHour, firstName, greeting, phaseLabel, tripPhase } from "@/lib/dom
 import { dhakaDate, formatLongDate } from "@/lib/format";
 import { atLeast } from "@/lib/roles";
 import { getMe, serverApi } from "@/lib/server-api";
-import type { MeView, TripSummary } from "@/lib/view-types";
+import type { AdminOverview, AdminProviderView, DisruptionView, MeView, TripSummary } from "@/lib/view-types";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -74,6 +75,25 @@ async function Dashboard() {
   await connection();
   const today = dhakaDate();
   const [me, all] = await Promise.all([getMe(), serverApi<TripSummary[]>("/api/trips")]);
+  if (me.user.role === "ADMIN") {
+    const [overview, pending, disruptions] = await Promise.all([
+      serverApi<AdminOverview>("/api/admin/overview"),
+      serverApi<AdminProviderView[]>("/api/admin/providers?status=PENDING"),
+      serverApi<DisruptionView[]>("/api/disruptions"),
+    ]);
+    return (
+      <AdminHome
+        name={me.user.name}
+        hour={dhakaHour()}
+        today={today}
+        now={new Date().toISOString()}
+        overview={overview}
+        pending={pending}
+        disruptions={disruptions}
+        trips={all}
+      />
+    );
+  }
   // Ongoing and upcoming trips, nearest first; past trips newest first.
   const active = all.filter((t) => t.endDate.slice(0, 10) >= today);
   const past = all.filter((t) => t.endDate.slice(0, 10) < today).reverse();

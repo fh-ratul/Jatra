@@ -276,3 +276,15 @@ export type OfferView = {
 
 /** What creating slots from a weekly schedule did. */
 export type SlotScheduleResult = { created: number; skippedPast: number; skippedExisting: number };
+
+/** Platform numbers for the admin's home page ("this week" = the last 7 days). */
+export type AdminOverview = {
+  users: { total: number; joinedThisWeek: number };
+  trips: { total: number; ongoing: number; upcoming: number };
+  operators: { pending: number; approved: number; suspended: number };
+  listings: { activeListings: number; openSlots: number };
+  bookings: { confirmed: number; thisWeek: number };
+  disruptions: { active: number };
+  votes: { open: number };
+  priceReports: { total: number; thisWeek: number };
+};
