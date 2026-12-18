@@ -121,6 +121,11 @@ function BookingRow({
             </>
           )}
         </p>
+        {b.slotCancelled && !cancelled ? (
+          <p className="text-sm text-warning-foreground">
+            Cancel it to clear the stop and expense, and sort out any refund with {b.operatorName}
+          </p>
+        ) : null}
       </div>
       {b.canCancel ? <CancelBooking tripId={tripId} booking={b} places={places} onChanged={onChanged} /> : <span />}
     </li>

@@ -238,6 +238,19 @@ export type BookingView = {
   canCancel: boolean;
 };
 
+/** One booking on an operator's slot, as the operator sees it (no traveller contact details). */
+export type SlotBookingView = {
+  id: string;
+  status: BookingStatus;
+  /** Seats, rooms or spots. */
+  quantity: number;
+  unitPrice: number;
+  total: number;
+  bookedByName: string;
+  createdAt: string;
+  cancelledAt: string | null;
+};
+
 /** A slot a traveller can book during a trip (trip search). */
 export type OfferView = {
   slotId: string;
