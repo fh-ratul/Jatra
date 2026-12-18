@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +39,18 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const isSignUp = mode === "sign-up";
+
+  // Cache Components keeps this page alive (hidden) after a successful sign-in. Clear it as it hides,
+  // so signing out doesn't bring back "Signing in…" and the last person's email and password.
+  useLayoutEffect(
+    () => () => {
+      setValues({ name: "", email: "", password: "" });
+      setChecked(new Set());
+      setError(null);
+      setPending(false);
+    },
+    [],
+  );
   const { name, email, password } = values;
 
   const problem = (field: AuthField) => (checked.has(field) ? fieldProblem(mode, field, values) : null);
