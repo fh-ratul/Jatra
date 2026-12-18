@@ -61,12 +61,12 @@ export function NotificationBell({ initial, now: serverNow }: { initial: Feed; n
   return (
     <Popover>
       <PopoverTrigger
-        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative")}
+        className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "relative rounded-full")}
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
       >
         <Bell />
         {unread > 0 ? (
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-medium text-accent-foreground tabular-nums ring-2 ring-background">
+          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-route px-1 text-[10px] font-bold text-ink tabular-nums ring-2 ring-background">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
@@ -91,7 +91,7 @@ export function NotificationBell({ initial, now: serverNow }: { initial: Feed; n
                   onClick={() => !n.read && markRead(n.id)}
                   className="flex gap-2.5 px-3 py-2.5 text-sm transition-colors hover:bg-muted"
                 >
-                  <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} />
+                  <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-route")} />
                   <span className="space-y-0.5">
                     <span className={cn("block leading-snug", n.read && "text-muted-foreground")}>{n.message}</span>
                     <span className="block text-xs text-muted-foreground">{formatRelative(n.createdAt, now)}</span>
