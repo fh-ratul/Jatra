@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFieldMessages } from "@/components/shared/use-field-messages";
 import { ToneBadge } from "@/components/shared/badges";
+import { SlotBookingsDialog } from "@/components/operator/slot-bookings-dialog";
 import { api, fieldErrors } from "@/lib/api";
 import { CAPACITY_MAX, PRICE_MAX } from "@/lib/domain/listing-limits";
 import { dhakaDate, formatBDT, formatDhakaTime, formatLongDate, listingCopy, plural } from "@/lib/format";
@@ -178,7 +179,7 @@ function CancelSlotDialog({ state, listing, onClose }: { state: DialogState; lis
           <DialogTitle>Cancel {slot ? slotLabel(slot, copy) : `this ${copy.slotNoun[0]}`}?</DialogTitle>
           <DialogDescription>
             {slot && slot.booked > 0
-              ? `${plural(slot.booked, copy.capacityNoun)} already booked on it. Travellers can't book it after this, and it can't be undone`
+              ? `${plural(slot.booked, copy.capacityNoun)} already booked on it. Those groups get a notification and the stop in their plan is flagged. They pay you directly, so sort out any refunds with them. This can't be undone`
               : "Travellers can't book it after this, and it can't be undone"}
           </DialogDescription>
         </DialogHeader>
@@ -258,6 +259,9 @@ export function SlotList({
                       <Fill slot={slot} copy={copy} />
                     )}
                   </div>
+                  {slot.booked > 0 ? (
+                    <SlotBookingsDialog listing={listing} slot={slot} label={slotLabel(slot, copy)} />
+                  ) : null}
                   <p className="shrink-0 text-sm tabular-nums">{formatBDT(slot.price)}</p>
                   <div className="w-8 shrink-0">
                     {actionable ? (
