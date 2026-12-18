@@ -26,7 +26,17 @@ const copy: FieldCopy = {
   endDate: { valueMissing: "When does it end?", rangeUnderflow: "It can't end before it starts" },
 };
 
-export function CreateTripDialog() {
+/**
+ * "New trip" button and form. Pass `initial` to start from a suggested place, and `trigger` to open
+ * it from something other than the default button (a place card on the dashboard).
+ */
+export function CreateTripDialog({
+  initial,
+  trigger,
+}: {
+  initial?: { name: string; destination: string };
+  trigger?: { render: React.ReactElement; children: React.ReactNode };
+} = {}) {
   const router = useRouter();
   const { run, pending } = useAction();
   const [open, setOpen] = useState(false);
@@ -54,23 +64,27 @@ export function CreateTripDialog() {
         if (!next) reset();
       }}
     >
-      <DialogTrigger render={<Button className="h-9 px-3.5" />}>
-        <Plus /> New trip
-      </DialogTrigger>
+      {trigger ? (
+        <DialogTrigger render={trigger.render}>{trigger.children}</DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button className="h-9 px-3.5" />}>
+          <Plus /> New trip
+        </DialogTrigger>
+      )}
       <DialogContent>
         <form {...formProps} onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Plan a new trip</DialogTitle>
+            <DialogTitle>{initial ? `Plan a trip to ${initial.destination}` : "Plan a new trip"}</DialogTitle>
             <DialogDescription>You&apos;ll be the owner. Invite your group once it&apos;s created</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="trip-name">Trip name</Label>
-            <Input id="trip-name" name="name" required maxLength={80} placeholder="Sylhet Getaway" {...describe("name")} />
+            <Input id="trip-name" name="name" required maxLength={80} placeholder="Sylhet Getaway" defaultValue={initial?.name} {...describe("name")} />
             {message("name")}
           </div>
           <div className="space-y-2">
             <Label htmlFor="trip-destination">Destination</Label>
-            <Input id="trip-destination" name="destination" required maxLength={80} placeholder="Sylhet" {...describe("destination")} />
+            <Input id="trip-destination" name="destination" required maxLength={80} placeholder="Sylhet" defaultValue={initial?.destination} {...describe("destination")} />
             {message("destination")}
           </div>
           <div className="grid grid-cols-2 gap-3">
