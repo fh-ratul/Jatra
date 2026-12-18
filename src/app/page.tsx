@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { BangladeshMap, routeProgressKeyframes } from "@/components/landing/bangladesh-map";
@@ -8,8 +7,6 @@ import { JoinCodeForm } from "@/components/landing/join-code-form";
 import { photos, type Cover } from "@/lib/covers";
 import "@/components/landing/route-landing.css";
 
-const sans = Schibsted_Grotesk({ subsets: ["latin"], weight: ["500", "700", "800"], style: ["normal", "italic"], variable: "--rl-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--rl-mono" });
 
 const description =
   "Plan group trips across Bangladesh together: one shared itinerary, re-planned when the road changes, decided by vote, split fairly in taka.";
@@ -104,7 +101,7 @@ function Stop({
 
 export default function LandingPage() {
   return (
-    <div className={`rl ${sans.variable} ${mono.variable}`} id="top">
+    <div className="rl" id="top">
       <style>{routeProgressKeyframes}</style>
 
       <header className="rl-wrap rl-header">

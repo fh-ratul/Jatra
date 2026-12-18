@@ -1,10 +1,13 @@
 /*
  * The landing ("The Route"). Everything is scoped under .rl so none of it reaches the app pages.
- * Palette: sage paper, deep forest ink, one orange for the route. Fonts come from next/font in page.tsx.
+ * Palette: sage paper, deep forest ink, one orange for the route (the app's tokens in globals.css match).
+ * Fonts are the app's own, from next/font in the root layout.
  * Motion: a 10 s hero loop shared by the map marker, pins, stop list and cards (offset 2 s per stop);
  * scroll-driven reveals where the browser supports them; everything off under prefers-reduced-motion.
  */
 .rl {
+  --rl-sans: var(--font-schibsted);
+  --rl-mono: var(--font-jetbrains);
   --rl-bg: #eef0e8;
   --rl-ink: #0f2621;
   --rl-soft: #3b4a45;
