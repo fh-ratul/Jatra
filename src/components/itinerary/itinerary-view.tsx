@@ -162,6 +162,14 @@ export function ItineraryView({
                             A new time is up for a vote
                           </Link>
                         ) : null}
+                        {affected && booked ? (
+                          <Link
+                            href={`/trips/${tripId}?tab=book`}
+                            className="inline-block text-sm font-medium text-warning-foreground underline-offset-4 hover:underline"
+                          >
+                            The operator called this off. Manage the booking
+                          </Link>
+                        ) : null}
                       </div>
                       {canEdit ? (
                         <DropdownMenu>
