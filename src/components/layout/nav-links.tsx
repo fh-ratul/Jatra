@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** Nav without URL access: safe in the static shell (Suspense fallbacks). */
 export function StaticNavLinks({ isAdmin, pathname = "" }: { isAdmin: boolean; pathname?: string }) {
   const links = [
-    { href: "/dashboard", label: "Trips", match: ["/dashboard", "/trips", "/join"] },
+    { href: "/dashboard", label: isAdmin ? "Overview" : "Trips", match: ["/dashboard", "/trips", "/join"] },
     { href: "/prices", label: "Fair prices", match: ["/prices"] },
     ...(isAdmin
       ? [
