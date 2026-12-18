@@ -47,12 +47,12 @@ async function Invite({ params }: PageProps<"/join/[code]">) {
 
   const { trip } = invite;
   return (
-    <div className="animate-enter overflow-hidden rounded-3xl border bg-card shadow-[0_16px_40px_-24px_rgb(31_27_22/0.3)]">
+    <div className="animate-enter overflow-hidden rounded-3xl border bg-card shadow-[0_16px_40px_-24px_rgb(15_38_33/0.3)]">
       <TripCover tripId={trip.id} destination={trip.destination} priority sizes="448px" className="aspect-[16/9]" />
       <div className="space-y-6 p-6">
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">{invite.invitedBy} invited you to</p>
-          <h1 className="font-display text-4xl leading-[1.05]">{trip.name}</h1>
+          <p className="eyebrow flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-route" />{invite.invitedBy} invited you to</p>
+          <h1 className="font-display text-[44px] leading-[0.95]">{trip.name}</h1>
         </div>
         <div className="space-y-2 text-sm">
           <p className="flex items-center gap-2">

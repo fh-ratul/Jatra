@@ -12,7 +12,7 @@ export function RailDot({ status, className }: { status: ItemStatus; className?:
       className={cn(
         "relative block size-2.5 shrink-0 rounded-full border-2",
         status === "PLANNED" && "border-foreground/70 bg-card",
-        status === "AFFECTED" && "border-[#d39a2c] bg-[#e0b155]",
+        status === "AFFECTED" && "border-[#c98a12] bg-[#e9b443]",
         status === "CANCELLED" && "border-foreground/20 bg-card",
         className,
       )}

@@ -13,18 +13,18 @@ import type { BalanceView, ExpenseView, MemberView, SettlementView, TransferView
 
 function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "pos" | "neg" }) {
   return (
-    <div className="rounded-2xl border bg-card px-4 py-3">
-      <p className="text-sm text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border bg-card px-5 py-4">
+      <p className="eyebrow">{label}</p>
       <p
         className={cn(
-          "text-[28px] leading-8 font-medium tabular-nums",
+          "mt-2 font-display text-[36px] leading-9 tabular-nums",
           tone === "pos" && "text-success-foreground",
           tone === "neg" && "text-destructive",
         )}
       >
         {value}
       </p>
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function ExpensesView({
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-2xl border bg-card">
           <header className="flex items-center justify-between border-b px-5 py-3">
-            <h2 className="font-medium">Expenses</h2>
+            <h2 className="text-lg font-bold tracking-[-0.025em]">Expenses</h2>
             {canAdd ? (
               <AddExpenseDialog tripId={tripId} members={members} meId={meId} />
             ) : null}
@@ -112,7 +112,7 @@ export function ExpensesView({
                       {e.splits.map((s) => `${s.user.name.split(" ")[0]} ${formatBDT(s.amount)}`).join(" · ")}
                     </p>
                   </div>
-                  <p className="font-medium tabular-nums">{formatBDT(e.amount)}</p>
+                  <p className="font-semibold tabular-nums">{formatBDT(e.amount)}</p>
                   {canAdd ? (
                     <Button
                       variant="ghost"
@@ -133,7 +133,7 @@ export function ExpensesView({
 
         <div className="space-y-6">
           <section className="rounded-2xl border bg-card">
-            <h2 className="border-b px-5 py-4 font-medium">Balances</h2>
+            <h2 className="border-b px-5 py-4 text-lg font-bold tracking-[-0.025em]">Balances</h2>
             <ul className="space-y-3 px-4 py-4">
               {balances.map((b) => (
                 <li key={b.user.id} className="space-y-1.5">
@@ -141,7 +141,7 @@ export function ExpensesView({
                     <span>{b.user.id === meId ? `${b.user.name} (you)` : b.user.name}</span>
                     <span
                       className={cn(
-                        "font-medium tabular-nums",
+                        "font-semibold tabular-nums",
                         b.net > 0 && "text-success-foreground",
                         b.net < 0 && "text-destructive",
                       )}
@@ -164,7 +164,7 @@ export function ExpensesView({
           </section>
 
           <section className="rounded-2xl border bg-card">
-            <h2 className="border-b px-5 py-4 font-medium">Settle up</h2>
+            <h2 className="border-b px-5 py-4 text-lg font-bold tracking-[-0.025em]">Settle up</h2>
             {transfers.length === 0 ? (
               <p className="flex items-center gap-2 px-4 py-4 text-sm text-muted-foreground">
                 <HandCoins className="size-4" /> Everyone is square.
@@ -179,7 +179,7 @@ export function ExpensesView({
                         <span className="truncate">{t.from.id === meId ? "You" : t.from.name.split(" ")[0]}</span>
                         <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
                         <span className="truncate">{t.to.id === meId ? "you" : t.to.name.split(" ")[0]}</span>
-                        <span className="font-medium tabular-nums">{formatBDT(t.amount)}</span>
+                        <span className="font-semibold tabular-nums">{formatBDT(t.amount)}</span>
                       </div>
                       {canMark ? (
                         <Button size="xs" variant="outline" disabled={pending} onClick={() => markPaid(t)}>

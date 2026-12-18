@@ -48,7 +48,7 @@ async function Trips() {
       <UpNextCard trip={next} when={whenLabel(next, today)} />
       {rest.length > 0 ? (
         <section className="space-y-5">
-          <h2 className="text-sm font-medium text-muted-foreground">More trips</h2>
+          <h2 className="eyebrow">More trips</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((trip, i) => (
               <TripCard key={trip.id} trip={trip} index={i + 1} />
@@ -76,6 +76,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-10">
       <PageHeader
+        eyebrow="Plan it together"
         title="Trips"
         description="Everything you're planning with friends, nearest first"
         actions={

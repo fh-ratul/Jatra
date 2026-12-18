@@ -6,6 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { TRIP_TABS, type TripTab } from "@/lib/trip-tabs";
 
+/* Line tabs with the route-orange bar under the active one, kept inside the row so it never scrolls. */
+const trigger =
+  "h-12 flex-none px-1 text-[15px] font-semibold data-active:text-foreground after:rounded-full after:bg-route group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-[3px]";
+
 export function TripTabs({
   initialTab,
   openProposals,
@@ -29,25 +33,25 @@ export function TripTabs({
 
   return (
     <Tabs value={tab} onValueChange={onChange} className="gap-8">
-      <TabsList variant="line" className="h-11! w-full justify-start gap-2 overflow-x-auto rounded-none border-b p-0">
-        <TabsTrigger value="itinerary" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+      <TabsList variant="line" className="h-12! w-full justify-start gap-5 overflow-x-auto rounded-none border-b p-0 [scrollbar-width:none]">
+        <TabsTrigger value="itinerary" className={trigger}>
           Itinerary
         </TabsTrigger>
-        <TabsTrigger value="book" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+        <TabsTrigger value="book" className={trigger}>
           Book
         </TabsTrigger>
-        <TabsTrigger value="proposals" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+        <TabsTrigger value="proposals" className={trigger}>
           Proposals
           {openProposals > 0 ? (
-            <span className="rounded-md bg-warning px-1.5 text-xs text-warning-foreground tabular-nums">
+            <span className="rounded-full bg-warning px-1.5 text-xs text-warning-foreground tabular-nums">
               {openProposals}
             </span>
           ) : null}
         </TabsTrigger>
-        <TabsTrigger value="expenses" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+        <TabsTrigger value="expenses" className={trigger}>
           Expenses
         </TabsTrigger>
-        <TabsTrigger value="members" className="h-11 flex-none px-1 text-[15px] data-active:text-foreground">
+        <TabsTrigger value="members" className={trigger}>
           Members
         </TabsTrigger>
       </TabsList>
