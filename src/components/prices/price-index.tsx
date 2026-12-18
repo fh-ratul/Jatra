@@ -61,7 +61,7 @@ function QuoteChecker({ stats }: { stats: PriceStatView[] }) {
 
   return (
     <section className="rounded-2xl border bg-card p-5">
-      <h2 className="font-medium">Check a quote</h2>
+      <h2 className="text-lg font-bold tracking-[-0.025em]">Check a quote</h2>
       <p className="mb-4 text-sm text-muted-foreground">Someone quoted you a price? See how it compares</p>
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <div className="space-y-1.5">
@@ -216,7 +216,7 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <QuoteChecker stats={stats} />
         <section className="space-y-3 rounded-2xl border bg-card p-4">
-          <h2 className="font-medium">Paid for something?</h2>
+          <h2 className="text-lg font-bold tracking-[-0.025em]">Paid for something?</h2>
           <p className="text-sm text-muted-foreground">
             Prices come from travellers like you. Each person can add {DAILY_LIMIT} reports a day
           </p>
@@ -267,7 +267,7 @@ export function PriceIndex({ stats, usedToday }: { stats: PriceStatView[]; usedT
                     <p className="text-xs text-muted-foreground">{s.location}</p>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{categoryLabel[s.category]}</TableCell>
-                  <TableCell className="text-right text-base font-medium tabular-nums">
+                  <TableCell className="text-right text-base font-semibold tabular-nums">
                     {formatBDT(s.median)}
                   </TableCell>
                   <TableCell>

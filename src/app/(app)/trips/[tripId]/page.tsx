@@ -84,7 +84,7 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
 
   return (
     <div className="space-y-8">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-ink text-white">
+      <header className="relative isolate overflow-hidden rounded-[28px] bg-ink text-white">
         <TripCover
           tripId={trip.id}
           destination={trip.destination}
@@ -93,13 +93,14 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
           className="absolute inset-0 -z-10"
         />
         {/* Neutral scrim so white text stays readable on any photo */}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-black/5" />
-        <div className="flex min-h-72 flex-col justify-end gap-6 p-6 sm:min-h-80 sm:p-8 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-3">
-            <p className="text-sm text-white/80">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0f2621]/85 via-[#0f2621]/30 to-black/0" />
+        <div className="flex min-h-80 flex-col justify-end gap-6 p-6 sm:min-h-96 sm:p-10 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-4">
+            <p className="eyebrow flex items-center gap-2 text-white/80">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-route" />
               {roleLabel[trip.myRole]} · {trip.destination}
             </p>
-            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl">{trip.name}</h1>
+            <h1 className="font-display text-[52px] leading-[0.92] sm:text-[80px]">{trip.name}</h1>
             <p className="text-[15px] text-white/85">
               {formatDateRange(trip.startDate, trip.endDate)} · {dayCount} days · {trip.members.length} people
             </p>
@@ -111,7 +112,7 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
             {isOwner ? (
               <Link
                 href={`/trips/${trip.id}?tab=members`}
-                className="pressable inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-white/95 px-3.5 text-sm font-medium text-ink hover:bg-white"
+                className="pressable inline-flex h-10 items-center gap-1.5 rounded-full bg-route px-4 text-sm font-semibold text-ink hover:bg-[#ff9a3d]"
               >
                 <UserPlus className="size-4" strokeWidth={1.75} /> Invite
               </Link>

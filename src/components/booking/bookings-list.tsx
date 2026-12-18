@@ -38,7 +38,7 @@ export function BookingsList({
   return (
     <section aria-labelledby="bookings-heading" className="space-y-3">
       <div className="flex items-baseline gap-3">
-        <h2 id="bookings-heading" className="font-medium">
+        <h2 id="bookings-heading" className="text-lg font-bold tracking-[-0.025em]">
           Booked for this trip
         </h2>
         <span className="text-sm text-muted-foreground">
@@ -89,7 +89,7 @@ function BookingRow({
   return (
     <li className="grid gap-x-5 gap-y-2 px-5 py-4 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
       <div className={cn("flex items-baseline gap-2 sm:block", cancelled && "text-muted-foreground")}>
-        <p className="font-medium tabular-nums">Day {b.day}</p>
+        <p className="font-semibold tabular-nums">Day {b.day}</p>
         <p className="text-sm tabular-nums text-muted-foreground">{formatTime(b.time)}</p>
       </div>
       <div className={cn("min-w-0 space-y-1", cancelled && "text-muted-foreground")}>

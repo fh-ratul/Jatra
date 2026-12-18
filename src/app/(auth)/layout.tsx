@@ -12,7 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
 
-      <aside className="relative isolate hidden overflow-hidden lg:m-3 lg:flex lg:flex-col lg:justify-end lg:rounded-3xl">
+      <aside className="relative isolate hidden overflow-hidden lg:m-3 lg:flex lg:flex-col lg:justify-end lg:rounded-[28px]">
         <Image
           src={photos.jaintapur.src}
           alt={photos.jaintapur.alt}
@@ -22,9 +22,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           sizes="55vw"
           className="-z-10 object-cover"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/65 via-black/10 to-black/0" />
-        <figure className="max-w-lg space-y-4 p-12 text-white">
-          <blockquote className="font-display text-[32px] leading-[1.15]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0f2621]/85 via-[#0f2621]/15 to-black/0" />
+        <figure className="max-w-xl space-y-5 p-12 text-white">
+          <p className="eyebrow flex items-center gap-2 text-white/80">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-route" />
+            Day 2 · Boats suspended
+          </p>
+          <blockquote className="font-display text-[36px] leading-[1.04]">
             “The boats stopped at Jaflong. By breakfast we had a new plan for Ratargul, and all four of us had voted.”
           </blockquote>
           <figcaption className="text-sm text-white/75">Jaintapur, Sylhet · how a trip with Jatra should feel</figcaption>

@@ -98,10 +98,10 @@ export function ItineraryView({
           >
             <header className="flex items-end justify-between gap-3 md:flex-col md:items-start md:justify-start md:pt-3">
               <div>
-                <h2 id={`day-${day}`} className="font-display text-[32px] leading-none">
+                <h2 id={`day-${day}`} className="font-display text-[40px] leading-none">
                   Day {day}
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="eyebrow mt-2.5">
                   {formatLongDate(tripDayDate(tripStart, day))} · {dayItems.length} {dayItems.length === 1 ? "stop" : "stops"}
                 </p>
               </div>
@@ -121,7 +121,7 @@ export function ItineraryView({
                 {/* The route rail: one dotted line through the day's stops */}
                 <span
                   aria-hidden="true"
-                  className="absolute top-7 bottom-7 left-[97px] border-l-2 border-dotted border-foreground/15 sm:left-[113px]"
+                  className="absolute top-7 bottom-7 left-[105px] border-l-2 border-dashed border-foreground/20 sm:left-[113px]"
                 />
                 {dayItems.map((item, index) => {
                   const cancelled = item.status === "CANCELLED";
@@ -131,18 +131,22 @@ export function ItineraryView({
                     <li
                       key={item.id}
                       className={cn(
-                        "relative grid grid-cols-[3.5rem_20px_1fr_auto] items-start gap-3 px-5 py-4 sm:grid-cols-[4.5rem_20px_1fr_auto] transition-colors duration-150 hover:bg-muted/50",
+                        "relative grid grid-cols-[4rem_20px_1fr_auto] items-start gap-3 px-5 py-4 sm:grid-cols-[4.5rem_20px_1fr_auto] transition-colors duration-150 hover:bg-muted/50",
                         index > 0 && "border-t border-border/70",
                         affected && "bg-warning/45 hover:bg-warning/60",
                       )}
                     >
-                      <span className="pt-px text-sm tabular-nums text-muted-foreground">{formatTime(item.startTime)}</span>
+                      <span className="pt-0.5 font-mono text-xs whitespace-nowrap tabular-nums text-muted-foreground sm:text-[13px]">{formatTime(item.startTime)}</span>
                       <span className="flex justify-center pt-1.5">
-                        <RailDot status={item.status} />
+                        {/* The day's last planned stop is its destination: the landing's orange pin. */}
+                        <RailDot
+                          status={item.status}
+                          className={cn(index === dayItems.length - 1 && item.status === "PLANNED" && "border-route bg-route")}
+                        />
                       </span>
                       <div className={cn("min-w-0 space-y-1", cancelled && "text-muted-foreground")}>
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className={cn("font-medium", cancelled && "line-through")}>{item.title}</p>
+                          <p className={cn("font-semibold tracking-[-0.01em]", cancelled && "line-through")}>{item.title}</p>
                           <ItemStatusBadge status={item.status} />
                           {booked ? <ToneBadge t="green">Booked</ToneBadge> : null}
                         </div>

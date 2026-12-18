@@ -137,7 +137,7 @@ export function ProviderReviewCard({ provider }: { provider: AdminProviderView }
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-medium">{provider.name}</h3>
+            <h3 className="font-semibold tracking-[-0.01em]">{provider.name}</h3>
             <ProviderStatusBadge status={provider.status} />
           </div>
           <p className="text-sm text-muted-foreground">
@@ -160,11 +160,11 @@ export function ProviderReviewCard({ provider }: { provider: AdminProviderView }
 
       <dl className="grid gap-x-6 gap-y-2 border-t pt-4 text-sm sm:grid-cols-3">
         <div className="min-w-0">
-          <dt className="text-muted-foreground">Owner</dt>
+          <dt className="eyebrow">Owner</dt>
           <dd className="truncate font-medium">{provider.owner.name}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-muted-foreground">Email</dt>
+          <dt className="eyebrow">Email</dt>
           <dd className="truncate">
             <a href={`mailto:${provider.owner.email}`} className="underline-offset-4 hover:underline">
               {provider.owner.email}
@@ -172,7 +172,7 @@ export function ProviderReviewCard({ provider }: { provider: AdminProviderView }
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Mobile</dt>
+          <dt className="eyebrow">Mobile</dt>
           <dd className="tabular-nums">
             <a href={`tel:${provider.phone}`} className="underline-offset-4 hover:underline">
               {formatBdPhone(provider.phone)}

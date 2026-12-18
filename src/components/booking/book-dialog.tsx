@@ -116,7 +116,7 @@ export function BookDialog({
               >
                 <Minus />
               </Button>
-              <output aria-live="polite" className="w-9 text-center font-medium tabular-nums">
+              <output aria-live="polite" className="w-9 text-center font-semibold tabular-nums">
                 {quantity}
               </output>
               <Button

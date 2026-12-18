@@ -17,8 +17,8 @@ examples use the real 8-character format (`SYLHET26`).
 
 ## How it is built
 
-- `src/app/page.tsx`: a static Server Component (prerendered). Fonts are Schibsted Grotesk and JetBrains Mono from
-  `next/font`, scoped to the page through `--rl-sans` / `--rl-mono`. Photos come from `src/lib/covers.ts`.
+- `src/app/page.tsx`: a static Server Component (prerendered). Fonts are Schibsted Grotesk and JetBrains Mono, loaded
+  once in the root layout and mapped to `--rl-sans` / `--rl-mono`. Photos come from `src/lib/covers.ts`.
 - `src/components/landing/route-landing.css`: every style, scoped under `.rl` so nothing reaches the app pages.
   Palette: sage paper `#eef0e8`, forest ink `#0f2621`, one route orange `#ff8a1f`.
 - `src/components/landing/bangladesh-map.tsx`: the map. The outline is Natural Earth's 1:110m polygon (public domain)
@@ -46,5 +46,6 @@ examples use the real 8-character format (`SYLHET26`).
 
 ## The rest of the app
 
-The app pages keep their own design system: see "UI conventions" in `CLAUDE.md` and the tokens in
-`src/app/globals.css`.
+The app pages carry the same identity: sage paper, forest ink, the route orange for "you are here", and Schibsted
+Grotesk with heavy display titles and mono eyebrows. The tokens are in `src/app/globals.css` (they match the `--rl-*`
+values here); the rules are under "Design system" in `CLAUDE.md`.

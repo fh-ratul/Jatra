@@ -95,9 +95,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="font-display text-[40px] leading-[1.05]">{isSignUp ? "Create your account" : "Sign in"}</h1>
-        <p className="text-sm text-muted-foreground">
+      <div className="space-y-3">
+        <h1 className="font-display text-[48px] leading-[0.95]">{isSignUp ? "Create your account" : "Sign in"}</h1>
+        <p className="text-base text-muted-foreground">
           {isSignUp ? "Start planning a trip with your group" : "Pick up where your group left off"}
         </p>
       </div>

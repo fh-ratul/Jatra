@@ -7,10 +7,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-instrument-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-instrument-sans);
-  --font-display: var(--font-instrument-serif);
+  --font-sans: var(--font-schibsted);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-schibsted);
+  --font-display: var(--font-schibsted);
+  --color-route: var(--route);
+  --color-route-ink: var(--route-ink);
+  --color-route-soft: var(--route-soft);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
@@ -58,90 +61,99 @@
 }
 
 /*
- * Warm paper neutrals (low saturation, so surfaces never read as a colour), near-black ink
- * for primary actions, tea green as the one accent, marigold only for "affected".
+ * The landing's palette ("The Route", DESIGN.md) for every page: sage paper, deep forest ink for text
+ * and primary actions, one route orange for "you are here" (focus, the active tab, progress, the
+ * logo's destination). Tea green stays for positive numbers and links; marigold only for "affected".
+ * No hue gradients, glows or coloured shadows.
  */
 :root {
-  --background: #f7f4ee;
-  --foreground: #1f1b16;
-  --card: #fffdf9;
-  --card-foreground: #1f1b16;
-  --popover: #fffdf9;
-  --popover-foreground: #1f1b16;
-  --raised: #efe9df;
-  --ink: #1f1b16;
-  --ink-foreground: #fbf8f2;
-  --primary: #1f1b16;
-  --primary-foreground: #fbf8f2;
-  --secondary: #efe9df;
-  --secondary-foreground: #1f1b16;
-  --muted: #f1ece3;
-  --muted-foreground: #6f665a;
-  --accent: #2f6b4f;
-  --accent-foreground: #fbf8f2;
+  --background: #eef0e8;
+  --foreground: #0f2621;
+  --card: #fbfcf8;
+  --card-foreground: #0f2621;
+  --popover: #fbfcf8;
+  --popover-foreground: #0f2621;
+  --raised: #e1e6da;
+  --ink: #0f2621;
+  --ink-foreground: #eef0e8;
+  --primary: #0f2621;
+  --primary-foreground: #eef0e8;
+  --secondary: #e1e6da;
+  --secondary-foreground: #0f2621;
+  --muted: #e6e9e0;
+  --muted-foreground: #53625c;
+  --accent: #1f6a4c;
+  --accent-foreground: #eef0e8;
+  --route: #ff8a1f;
+  --route-ink: #a84a06;
+  --route-soft: #ffe7cf;
   --destructive: #c2362f;
-  --warning: #f6e9c8;
-  --warning-foreground: #7a4b0c;
-  --success: #e1eee5;
-  --success-foreground: #24573f;
-  --border: rgb(31 27 22 / 0.09);
-  --input: rgb(31 27 22 / 0.14);
-  --ring: rgb(47 107 79 / 0.45);
-  --chart-1: #2f6b4f;
+  --warning: #f6e7bf;
+  --warning-foreground: #6f4508;
+  --success: #dcebdf;
+  --success-foreground: #1d553c;
+  --border: rgb(15 38 33 / 0.1);
+  --input: rgb(15 38 33 / 0.17);
+  --ring: rgb(255 138 31 / 0.6);
+  --chart-1: #1f6a4c;
   --chart-2: #6f9a82;
-  --chart-3: #d9a441;
+  --chart-3: #ff8a1f;
   --chart-4: #c2362f;
-  --chart-5: #b9b1a3;
-  --radius: 0.625rem;
-  --sidebar: #f1ece3;
-  --sidebar-foreground: #1f1b16;
-  --sidebar-primary: #1f1b16;
-  --sidebar-primary-foreground: #fbf8f2;
-  --sidebar-accent: #efe9df;
-  --sidebar-accent-foreground: #1f1b16;
-  --sidebar-border: rgb(31 27 22 / 0.09);
-  --sidebar-ring: rgb(47 107 79 / 0.45);
+  --chart-5: #aab3a6;
+  --radius: 0.75rem;
+  --sidebar: #e6e9e0;
+  --sidebar-foreground: #0f2621;
+  --sidebar-primary: #0f2621;
+  --sidebar-primary-foreground: #eef0e8;
+  --sidebar-accent: #e1e6da;
+  --sidebar-accent-foreground: #0f2621;
+  --sidebar-border: rgb(15 38 33 / 0.1);
+  --sidebar-ring: rgb(255 138 31 / 0.6);
 }
 
+/* Night forest. Not switched on anywhere yet; kept in step so it works when it is. */
 .dark {
-  --background: #161513;
-  --foreground: #efe9de;
-  --card: #1c1a18;
-  --card-foreground: #efe9de;
-  --popover: #1c1a18;
-  --popover-foreground: #efe9de;
-  --raised: #262421;
-  --ink: #efe9de;
-  --ink-foreground: #161513;
-  --primary: #efe9de;
-  --primary-foreground: #161513;
-  --secondary: #262421;
-  --secondary-foreground: #efe9de;
-  --muted: #211f1c;
-  --muted-foreground: #aaa398;
-  --accent: #7fb89a;
-  --accent-foreground: #161513;
+  --background: #0c1a17;
+  --foreground: #e6ebe1;
+  --card: #11231f;
+  --card-foreground: #e6ebe1;
+  --popover: #11231f;
+  --popover-foreground: #e6ebe1;
+  --raised: #1a2e29;
+  --ink: #e6ebe1;
+  --ink-foreground: #0c1a17;
+  --primary: #e6ebe1;
+  --primary-foreground: #0c1a17;
+  --secondary: #1a2e29;
+  --secondary-foreground: #e6ebe1;
+  --muted: #152824;
+  --muted-foreground: #9fb0a8;
+  --accent: #7fc4a0;
+  --accent-foreground: #0c1a17;
+  --route: #ff9a3d;
+  --route-ink: #ffb366;
+  --route-soft: #3a2614;
   --destructive: #e5484d;
   --warning: #3a2f19;
   --warning-foreground: #f0c873;
-  --success: #1f3128;
+  --success: #17332a;
   --success-foreground: #8fd0ad;
-  --border: rgb(239 233 222 / 0.08);
-  --input: rgb(239 233 222 / 0.14);
-  --ring: rgb(127 184 154 / 0.5);
-  --chart-1: #7fb89a;
+  --border: rgb(230 235 225 / 0.09);
+  --input: rgb(230 235 225 / 0.15);
+  --ring: rgb(255 154 61 / 0.6);
+  --chart-1: #7fc4a0;
   --chart-2: #4f7a63;
-  --chart-3: #e0b155;
+  --chart-3: #ff9a3d;
   --chart-4: #e5484d;
-  --chart-5: #5a544b;
-  --sidebar: #12110f;
-  --sidebar-foreground: #efe9de;
-  --sidebar-primary: #efe9de;
-  --sidebar-primary-foreground: #161513;
-  --sidebar-accent: #262421;
-  --sidebar-accent-foreground: #efe9de;
-  --sidebar-border: rgb(239 233 222 / 0.08);
-  --sidebar-ring: rgb(127 184 154 / 0.5);
+  --chart-5: #4d5b55;
+  --sidebar: #091512;
+  --sidebar-foreground: #e6ebe1;
+  --sidebar-primary: #e6ebe1;
+  --sidebar-primary-foreground: #0c1a17;
+  --sidebar-accent: #1a2e29;
+  --sidebar-accent-foreground: #e6ebe1;
+  --sidebar-border: rgb(230 235 225 / 0.09);
+  --sidebar-ring: rgb(255 154 61 / 0.6);
 }
 
 @layer base {
@@ -150,14 +162,13 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
   }
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    background: rgb(47 107 79 / 0.18);
+    background: rgb(255 138 31 / 0.28);
   }
 }
 
@@ -165,10 +176,20 @@
  * One curve (--ease-out-soft), short durations. Only opacity and transform move.
  */
 
+/* Page titles and hero headlines: the landing's heavy, tightly set grotesk. */
 @utility font-display {
-  font-family: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--font-schibsted), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+/* Small labels above a title or a number (the landing's eyebrow). */
+@utility eyebrow {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
 }
 
 @keyframes enter-rise {

@@ -28,7 +28,7 @@ export function ProviderStatusCard({ provider }: { provider: ProviderView }) {
           <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <div className="min-w-0 space-y-1">
-          <h2 className="font-medium">{title}</h2>
+          <h2 className="text-lg font-bold tracking-[-0.025em]">{title}</h2>
           {provider.status === "SUSPENDED" && provider.statusNote ? (
             <p className="text-sm">
               <span className="text-muted-foreground">Reason:</span> {provider.statusNote}
@@ -40,32 +40,32 @@ export function ProviderStatusCard({ provider }: { provider: ProviderView }) {
 
       <dl className="grid gap-x-6 gap-y-3 border-t pt-4 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-muted-foreground">Business</dt>
+          <dt className="eyebrow">Business</dt>
           <dd className="font-medium">{provider.name}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Status</dt>
+          <dt className="eyebrow">Status</dt>
           <dd>
             <ProviderStatusBadge status={provider.status} />
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Offers</dt>
+          <dt className="eyebrow">Offers</dt>
           <dd>
             {providerTypeLabel[provider.type]} in {provider.area}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Mobile</dt>
+          <dt className="eyebrow">Mobile</dt>
           <dd className="tabular-nums">{formatBdPhone(provider.phone)}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Registered</dt>
+          <dt className="eyebrow">Registered</dt>
           <dd>{formatShortDate(provider.createdAt)}</dd>
         </div>
         {provider.reviewedAt ? (
           <div>
-            <dt className="text-muted-foreground">Last reviewed</dt>
+            <dt className="eyebrow">Last reviewed</dt>
             <dd>{formatShortDate(provider.reviewedAt)}</dd>
           </div>
         ) : null}

@@ -21,7 +21,7 @@ async function Disruptions() {
     <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
       <DisruptionForm />
       <section className="rounded-2xl border bg-card">
-        <h2 className="border-b px-5 py-4 font-medium">Posted</h2>
+        <h2 className="border-b px-5 py-4 text-lg font-bold tracking-[-0.025em]">Posted</h2>
         {disruptions.length === 0 ? (
           <div className="p-5">
             <EmptyState icon={CloudSun} title="No disruptions yet" description="Post one and every trip it touches gets re-planned" />
@@ -75,7 +75,7 @@ async function Disruptions() {
 export default function AdminDisruptionsPage() {
   return (
     <div className="space-y-8">
-      <PageHeader title="Disruptions" description="Admin only. Posting one re-plans every trip it touches" />
+      <PageHeader eyebrow="Admin" title="Disruptions" description="Posting one re-plans every trip it touches" />
       <Suspense
         fallback={
           <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">

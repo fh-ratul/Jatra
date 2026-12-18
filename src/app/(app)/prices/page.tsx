@@ -23,6 +23,7 @@ export default function PricesPage() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow="Reported by travellers, in taka"
         title="Fair-price index"
         description="What travellers actually paid, so you know a fair CNG, boat or hotel price before you haggle"
       />

@@ -40,7 +40,7 @@ async function Operators() {
         if (group.length === 0 && !empty) return null;
         return (
           <section key={status} aria-labelledby={`ops-${status}`} className="space-y-4">
-            <h2 id={`ops-${status}`} className="flex items-baseline gap-2 font-medium">
+            <h2 id={`ops-${status}`} className="flex items-baseline gap-2 text-lg font-bold tracking-[-0.025em]">
               {title}
               <span className="text-sm font-normal text-muted-foreground tabular-nums">{group.length}</span>
             </h2>
@@ -63,7 +63,7 @@ async function Operators() {
 export default function AdminProvidersPage() {
   return (
     <div className="space-y-8">
-      <PageHeader title="Operators" description="Admin only. Approve a business before travellers can book it" />
+      <PageHeader eyebrow="Admin" title="Operators" description="Approve a business before travellers can book it" />
       <Suspense
         fallback={
           <div className="grid gap-4 xl:grid-cols-2">

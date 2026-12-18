@@ -5,10 +5,10 @@ import type { Person } from "@/lib/view-types";
 
 // Muted, earthy tints per person so avatars are distinguishable without being loud.
 const tints = [
-  "bg-[#dfe9e2] text-[#2c5a43]",
-  "bg-[#f1e3c4] text-[#7a4b0c]",
-  "bg-[#efd9cf] text-[#8a3b22]",
-  "bg-[#dde3ea] text-[#384a63]",
+  "bg-[#d5e6da] text-[#1d553c]",
+  "bg-[#ffe1c2] text-[#8a3f05]",
+  "bg-[#ecd8cf] text-[#7d3420]",
+  "bg-[#d9e1e8] text-[#334862]",
 ];
 
 function tintFor(id: string) {

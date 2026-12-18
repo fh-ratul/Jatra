@@ -112,7 +112,7 @@ export function ScheduleForm({ listing }: { listing: ListingView }) {
   return (
     <form {...checks.formProps} onSubmit={onSubmit} className="space-y-5 rounded-2xl border bg-card p-5">
       <div className="space-y-1">
-        <h2 className="font-medium">Add {copy.slotNoun[1]}</h2>
+        <h2 className="text-lg font-bold tracking-[-0.025em]">Add {copy.slotNoun[1]}</h2>
         <p className="text-sm text-muted-foreground">
           Pick the days and {stay ? "check-in time" : "times"}, in Bangladesh time. Each starts at{" "}
           {formatBDT(listing.price)} per {copy.unit} with {plural(listing.capacity, copy.capacityNoun)}

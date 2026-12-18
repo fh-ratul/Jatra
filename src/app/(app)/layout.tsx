@@ -28,7 +28,7 @@ function HeaderSessionFallback() {
       <div className="min-w-0 flex-1">
         <StaticNavLinks isAdmin={false} />
       </div>
-      <Skeleton className="size-8 rounded-lg" />
+      <Skeleton className="size-8 rounded-full" />
       <Skeleton className="size-8 rounded-full" />
     </>
   );
@@ -41,14 +41,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         style={{ viewTransitionName: "site-header" }}
         className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md backdrop-saturate-150"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-3 px-4 sm:gap-8 sm:px-6">
           <Logo href="/dashboard" className="max-sm:[&>span]:hidden" />
           <Suspense fallback={<HeaderSessionFallback />}>
             <HeaderSession />
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
         {/* Route changes crossfade with a small rise; the header above stays put. */}
         <ViewTransition default="page">{children}</ViewTransition>
       </main>

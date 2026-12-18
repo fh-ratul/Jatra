@@ -159,7 +159,7 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
 
           <fieldset ref={splitRef} className="space-y-3" aria-describedby="exp-split-message">
             <legend className="text-sm font-medium">Split</legend>
-            <div className="inline-flex rounded-lg bg-muted p-[3px]" role="radiogroup">
+            <div className="inline-flex rounded-full bg-muted p-[3px]" role="radiogroup">
               {(["EQUAL", "CUSTOM"] as const).map((type) => (
                 <button
                   key={type}
@@ -168,8 +168,8 @@ export function AddExpenseDialog({ tripId, members, meId }: { tripId: string; me
                   aria-checked={splitType === type}
                   onClick={() => setSplitType(type)}
                   className={cn(
-                    "rounded-md px-3 py-1 text-sm font-medium text-muted-foreground",
-                    splitType === type && "bg-background text-foreground shadow-sm",
+                    "rounded-full px-3.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                    splitType === type && "bg-ink text-ink-foreground hover:text-ink-foreground",
                   )}
                 >
                   {type === "EQUAL" ? "Equally" : "Custom amounts"}

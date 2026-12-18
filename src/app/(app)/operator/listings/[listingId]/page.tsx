@@ -82,7 +82,7 @@ async function ListingContent({ params, searchParams }: PageProps<"/operator/lis
     <div className="space-y-8">
       <header className="animate-enter space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-4xl leading-[1.1] sm:text-[44px]">{listing.title}</h1>
+          <h1 className="font-display text-[40px] leading-[0.95] sm:text-[52px]">{listing.title}</h1>
           <ListingStatusBadge status={listing.status} />
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted-foreground">
@@ -116,7 +116,7 @@ async function ListingContent({ params, searchParams }: PageProps<"/operator/lis
 
         <section aria-labelledby="slots-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="slots-heading" className="font-medium">
+            <h2 id="slots-heading" className="text-lg font-bold tracking-[-0.025em]">
               {formatShortDate(from)} – {formatShortDate(to)}
               <span className="ml-2 text-sm font-normal text-muted-foreground tabular-nums">
                 {plural(slots.length, copy.slotNoun)}

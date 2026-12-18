@@ -33,11 +33,12 @@ npm run lint        # eslint
 - Show money as `৳1,250` (`Intl.NumberFormat('en-BD')`).
 
 ## Design system
-The landing page (`/`) is "The Route": one example trip across a map of Bangladesh, each feature a stop on it. See DESIGN.md. It is a static Server Component in `src/app/page.tsx` with its own fonts and palette, styles in `src/components/landing/route-landing.css` (scoped under `.rl`), and the map in `src/components/landing/bangladesh-map.tsx`. The rules below are for every app page.
+The landing page (`/`) is "The Route": one example trip across a map of Bangladesh, each feature a stop on it. See DESIGN.md. It is a static Server Component in `src/app/page.tsx`, styles in `src/components/landing/route-landing.css` (scoped under `.rl`), and the map in `src/components/landing/bangladesh-map.tsx`. The rules below are for every app page.
 
-- Tokens live in `src/app/globals.css`. Warm paper neutrals; `primary`/`ink` = near-black for primary actions; `accent` = tea green for links, selection, progress and positive numbers; `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows.
-- Type: Instrument Sans for UI (weights 400/500), `font-display` (Instrument Serif) only for page titles and hero headlines, Geist Mono for codes. Sentence case, no trailing periods on short labels.
-- Signature: the dotted route line with stop dots (`RailDot`), used in the logo, itinerary rail and step lists. Nowhere else.
+- Every page shares the landing's look. Tokens live in `src/app/globals.css`: sage paper background, forest ink (`primary`/`ink`) for text and primary actions, one route orange (`route`, `route-ink` for text, `route-soft` for tints) for "you are here": focus rings, the active nav pill's dot, the active tab bar, progress fills, unread marks, a day's last stop. `accent` (tea green) stays for links and positive numbers, `warning` (marigold) only for "affected". No hue gradients, glows or coloured shadows (photo scrims are forest ink).
+- Type: Schibsted Grotesk everywhere (from the root layout; the landing uses the same files). `font-display` (weight 800, tight tracking) for page titles, trip names, day headings and big figures; section headings `text-lg font-bold tracking-[-0.025em]`; `eyebrow` (JetBrains Mono, small, muted) for labels above a title or a number. Sentence case, no trailing periods on short labels.
+- `PageHeader` takes an optional `eyebrow`. Pills (nav, segmented toggles) are `rounded-full` with the active one in ink.
+- Signature: the dashed route with stop dots, ending in an orange destination (logo, itinerary rail via `RailDot`, step lists).
 - Photos: `src/assets/photos` (Unsplash, credits in `CREDITS.md`), referenced through `src/lib/covers.ts`. Trip covers come from `coverFor(destination)`.
 - Motion: one curve (`--ease-out-soft`). `animate-enter` (stagger with `--i`) for a view's main content, React `<ViewTransition>` for route crossfades, the trip-cover morph (`TripCover`) and Suspense reveals (`skeleton-out` / `content-in`). Only transform and opacity animate; `prefers-reduced-motion` turns it all off.
 

@@ -39,9 +39,9 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
   }
 
   return (
-    <section className="rounded-2xl border bg-card">
+    <section className="overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
-        <div className="inline-flex rounded-lg bg-muted p-[3px]" role="tablist" aria-label="Filter">
+        <div className="inline-flex rounded-full bg-muted p-[3px]" role="tablist" aria-label="Filter">
           {(["all", "unread"] as const).map((f) => (
             <button
               key={f}
@@ -50,8 +50,8 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
               className={cn(
-                "rounded-md px-3 py-1 text-sm font-medium text-muted-foreground",
-                filter === f && "bg-background text-foreground shadow-sm",
+                "rounded-full px-3.5 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                filter === f && "bg-ink text-ink-foreground hover:text-ink-foreground",
               )}
             >
               {f === "all" ? "All" : `Unread (${unread})`}
@@ -82,7 +82,8 @@ export function NotificationList({ initial, now }: { initial: NotificationView[]
             // A type the API added after this build still renders, with a plain bell.
             const Icon = typeIcon[n.type] ?? Bell;
             return (
-              <li key={n.id} className={cn("flex items-start gap-3 px-4 py-3", !n.read && "bg-secondary/40")}>
+              <li key={n.id} className={cn("relative flex items-start gap-3 px-5 py-4", !n.read && "bg-route-soft/40")}>
+                {!n.read ? <span aria-hidden="true" className="absolute top-1/2 left-0 h-8 w-[3px] -translate-y-1/2 rounded-r-full bg-route" /> : null}
                 <span
                   className={cn(
                     "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
