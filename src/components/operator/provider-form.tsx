@@ -75,7 +75,7 @@ export function ProviderForm({ provider }: { provider?: ProviderView }) {
       className="space-y-4 rounded-2xl border bg-card p-5"
     >
       <div className="space-y-1">
-        <h2 className="font-medium">{editing ? "Business details" : "Register your business"}</h2>
+        <h2 className="text-lg font-bold tracking-[-0.025em]">{editing ? "Business details" : "Register your business"}</h2>
         <p className="text-sm text-muted-foreground">
           {editing ? "Travellers see these on your listings" : "An admin checks every new business before travellers see it"}
         </p>

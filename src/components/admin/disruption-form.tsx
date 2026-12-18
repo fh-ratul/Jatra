@@ -60,7 +60,7 @@ export function DisruptionForm() {
   return (
     <form {...formProps} onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-5">
       <div className="space-y-1">
-        <h2 className="font-medium">Post a disruption</h2>
+        <h2 className="text-lg font-bold tracking-[-0.025em]">Post a disruption</h2>
         <p className="text-sm text-muted-foreground">
           Stops whose location contains this place, on these dates, are marked affected and moved by vote
         </p>

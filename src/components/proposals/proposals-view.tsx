@@ -84,7 +84,7 @@ export function ProposalsView({
               <article key={p.id} className="rounded-2xl border bg-card">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3">
                   <div className="space-y-1">
-                    <h3 className="font-medium">{p.itemTitle}</h3>
+                    <h3 className="font-semibold tracking-[-0.01em]">{p.itemTitle}</h3>
                     <p className="flex items-center gap-1.5 text-sm text-warning-foreground">
                       <Icon className="size-4" /> {p.reason}
                     </p>
@@ -111,7 +111,7 @@ export function ProposalsView({
                   <div className="space-y-2 md:w-60">
                     <div className="flex justify-between text-sm">
                       <span>
-                        <span className="font-medium tabular-nums">{p.approvals}</span> of {need} approvals needed
+                        <span className="font-semibold tabular-nums">{p.approvals}</span> of {need} approvals needed
                       </span>
                       {p.rejections > 0 ? (
                         <span className="text-muted-foreground tabular-nums">{p.rejections} against</span>
@@ -174,7 +174,7 @@ export function ProposalsView({
 
       {history.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-muted-foreground">Decided</h2>
+          <h2 className="eyebrow">Decided</h2>
           <ul className="divide-y rounded-2xl border bg-card">
             {history.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">

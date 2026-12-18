@@ -47,7 +47,7 @@ function Fill({ slot, copy }: { slot: SlotView; copy: Copy }) {
         <span className="text-muted-foreground"> of {slot.capacity}</span>
       </p>
       <div className="h-1 w-28 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-        <div className="h-full rounded-full bg-accent" style={{ width: `${share * 100}%` }} />
+        <div className="h-full rounded-full bg-route" style={{ width: `${share * 100}%` }} />
       </div>
     </div>
   );
@@ -238,7 +238,7 @@ export function SlotList({
     <div className="space-y-5">
       {[...days].map(([day, daySlots]) => (
         <section key={day} aria-label={formatLongDate(day)} className="space-y-2">
-          <h3 className="text-sm font-medium text-muted-foreground">{formatLongDate(day)}</h3>
+          <h3 className="eyebrow">{formatLongDate(day)}</h3>
           <ul className="divide-y rounded-2xl border bg-card">
             {daySlots.map((slot) => {
               const past = slot.startsAt <= now;
@@ -249,7 +249,7 @@ export function SlotList({
                   key={slot.id}
                   className={cn("flex items-center gap-4 px-4 py-3", (past || cancelled) && "text-muted-foreground")}
                 >
-                  <p className="w-20 shrink-0 font-medium tabular-nums">{formatDhakaTime(slot.startsAt)}</p>
+                  <p className="w-20 shrink-0 font-semibold tabular-nums">{formatDhakaTime(slot.startsAt)}</p>
                   <div className="min-w-0 flex-1">
                     {cancelled ? (
                       <ToneBadge t="neutral">Cancelled</ToneBadge>

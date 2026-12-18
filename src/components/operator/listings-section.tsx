@@ -55,7 +55,7 @@ function ListingCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-medium">{listing.title}</h3>
+            <h3 className="font-semibold tracking-[-0.01em]">{listing.title}</h3>
             <ListingStatusBadge status={listing.status} />
           </div>
           <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
@@ -116,23 +116,23 @@ function ListingCard({
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-4 text-sm sm:grid-cols-4">
         <div>
-          <dt className="text-muted-foreground">Price</dt>
+          <dt className="eyebrow">Price</dt>
           <dd className="tabular-nums">
             <span className="font-medium">{formatBDT(listing.price)}</span> per {copy.unit}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Capacity</dt>
+          <dt className="eyebrow">Capacity</dt>
           <dd className="tabular-nums">{plural(listing.capacity, copy.capacityNoun)}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Coming up</dt>
+          <dt className="eyebrow">Coming up</dt>
           <dd className="tabular-nums">
             {listing.upcomingSlots > 0 ? plural(listing.upcomingSlots, copy.slotNoun) : "None scheduled"}
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Next</dt>
+          <dt className="eyebrow">Next</dt>
           <dd>{listing.nextSlotAt ? formatDhakaDateTime(listing.nextSlotAt) : "—"}</dd>
         </div>
       </dl>
@@ -198,7 +198,7 @@ export function ListingsSection({
     <section aria-labelledby="listings-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h2 id="listings-heading" className="flex items-baseline gap-2 font-medium">
+          <h2 id="listings-heading" className="flex items-baseline gap-2 text-lg font-bold tracking-[-0.025em]">
             Listings
             <span className="text-sm font-normal text-muted-foreground tabular-nums">{current.length}</span>
           </h2>

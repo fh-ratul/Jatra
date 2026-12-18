@@ -53,6 +53,7 @@ export default function OperatorPage() {
   return (
     <div className="space-y-8">
       <PageHeader
+        eyebrow="Buses, cottages, boats"
         title="For operators"
         description="Run buses, cottages or boat trips? List them on Jatra and groups of friends can book you for their trip"
       />

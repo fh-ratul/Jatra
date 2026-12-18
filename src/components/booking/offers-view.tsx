@@ -100,7 +100,7 @@ export function OffersView({
       <div className="space-y-6">
       <div className="space-y-4">
         <div className="space-y-1">
-          <h2 className="font-medium">Find transport, stays and activities</h2>
+          <h2 className="text-lg font-bold tracking-[-0.025em]">Find transport, stays and activities</h2>
           <p className="text-sm text-muted-foreground">
             What operators on Jatra sell for your trip&apos;s dates, in Bangladesh time
           </p>
@@ -231,7 +231,7 @@ function OfferRow({ offer, prices, book }: { offer: OfferView; prices: PriceStat
   return (
     <li className="grid gap-x-5 gap-y-2 px-5 py-4 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center">
       <div className="flex items-baseline gap-2 sm:block">
-        <p className="font-medium tabular-nums">{formatTime(offer.time)}</p>
+        <p className="font-semibold tabular-nums">{formatTime(offer.time)}</p>
         <p className="text-xs text-muted-foreground">
           {offer.durationMinutes ? formatDuration(offer.durationMinutes) : "Check-in"}
         </p>

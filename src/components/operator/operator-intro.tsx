@@ -11,7 +11,7 @@ const steps = [
 export function OperatorIntro() {
   return (
     <section className="rounded-2xl border bg-card p-5">
-      <h2 className="font-medium">How it works</h2>
+      <h2 className="text-lg font-bold tracking-[-0.025em]">How it works</h2>
       <ol className="mt-5">
         {steps.map((step, i) => (
           <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">

@@ -132,7 +132,7 @@ export function MembersView({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
       <section className="rounded-2xl border bg-card">
-        <h2 className="border-b px-5 py-4 font-medium">
+        <h2 className="border-b px-5 py-4 text-lg font-bold tracking-[-0.025em]">
           {members.length} {members.length === 1 ? "member" : "members"}
         </h2>
         <ul className="divide-y">
@@ -184,7 +184,7 @@ export function MembersView({
       <div className="space-y-6">
         {isOwner ? (
           <section className="rounded-2xl border bg-card">
-            <h2 className="border-b px-5 py-4 font-medium">Invite people</h2>
+            <h2 className="border-b px-5 py-4 text-lg font-bold tracking-[-0.025em]">Invite people</h2>
             <div className="space-y-3 px-4 py-4">
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1.5">
@@ -234,7 +234,7 @@ export function MembersView({
         ) : null}
 
         <section className="rounded-2xl border border-destructive/25 bg-card px-5 py-5">
-          <h2 className="font-medium">{isOwner ? "Delete trip" : "Leave trip"}</h2>
+          <h2 className="text-lg font-bold tracking-[-0.025em]">{isOwner ? "Delete trip" : "Leave trip"}</h2>
           <p className="mt-1 mb-3 text-sm text-muted-foreground">
             {isOwner
               ? "Removes the itinerary, proposals and expenses for everyone. To leave instead, make someone else the owner first."
