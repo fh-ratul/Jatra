@@ -11,6 +11,7 @@ import {
   Pencil,
   Plus,
   StickyNote,
+  Ticket,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -22,7 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ItemStatusBadge } from "@/components/shared/badges";
+import { ItemStatusBadge, ToneBadge } from "@/components/shared/badges";
 import { ItemFormDialog, type ItemFormValues } from "@/components/itinerary/item-form-dialog";
 import { RailDot } from "@/components/itinerary/rail";
 import { api } from "@/lib/api";
@@ -43,12 +44,15 @@ export function ItineraryView({
   dayCount,
   canEdit,
   items: unsorted,
+  bookedItemIds = [],
 }: {
   tripId: string;
   tripStart: string;
   dayCount: number;
   canEdit: boolean;
   items: ItineraryItemView[];
+  /** Stops a standing booking added: changed through the booking, not edited here. */
+  bookedItemIds?: string[];
 }) {
   const items = sortItems(unsorted);
   const [editing, setEditing] = useState<Editing>(null);
@@ -122,6 +126,7 @@ export function ItineraryView({
                 {dayItems.map((item, index) => {
                   const cancelled = item.status === "CANCELLED";
                   const affected = item.status === "AFFECTED";
+                  const booked = bookedItemIds.includes(item.id);
                   return (
                     <li
                       key={item.id}
@@ -139,6 +144,7 @@ export function ItineraryView({
                         <div className="flex flex-wrap items-center gap-2">
                           <p className={cn("font-medium", cancelled && "line-through")}>{item.title}</p>
                           <ItemStatusBadge status={item.status} />
+                          {booked ? <ToneBadge t="green">Booked</ToneBadge> : null}
                         </div>
                         <p className="flex items-center gap-1 text-sm text-muted-foreground">
                           <MapPin className="size-3.5 shrink-0" strokeWidth={1.75} /> {item.location}
@@ -165,22 +171,32 @@ export function ItineraryView({
                             <MoreHorizontal />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-44">
-                            <DropdownMenuItem onClick={() => setEditing({ mode: "edit", item })}>
-                              <Pencil /> Edit
-                            </DropdownMenuItem>
+                            {booked ? (
+                              <DropdownMenuItem render={<Link href={`/trips/${tripId}?tab=book`} />}>
+                                <Ticket /> Manage booking
+                              </DropdownMenuItem>
+                            ) : (
+                              <DropdownMenuItem onClick={() => setEditing({ mode: "edit", item })}>
+                                <Pencil /> Edit
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem disabled={index === 0} onClick={() => move(item, -1)}>
                               <ArrowUp /> Move up
                             </DropdownMenuItem>
                             <DropdownMenuItem disabled={index === dayItems.length - 1} onClick={() => move(item, 1)}>
                               <ArrowDown /> Move down
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setStatus(item, cancelled ? "PLANNED" : "CANCELLED")}>
-                              <Ban /> {cancelled ? "Restore" : "Cancel stop"}
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive" onClick={() => remove(item)}>
-                              <Trash2 /> Delete
-                            </DropdownMenuItem>
+                            {booked ? null : (
+                              <>
+                                <DropdownMenuItem onClick={() => setStatus(item, cancelled ? "PLANNED" : "CANCELLED")}>
+                                  <Ban /> {cancelled ? "Restore" : "Cancel stop"}
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem variant="destructive" onClick={() => remove(item)}>
+                                  <Trash2 /> Delete
+                                </DropdownMenuItem>
+                              </>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       ) : (

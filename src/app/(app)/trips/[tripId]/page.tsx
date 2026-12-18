@@ -18,7 +18,7 @@ import { getPriceIndex } from "@/lib/price-index";
 import { atLeast } from "@/lib/roles";
 import { getMe, serverApi } from "@/lib/server-api";
 import { parseTripTab } from "@/lib/trip-tabs";
-import type { TripDetail } from "@/lib/view-types";
+import type { BookingView, TripDetail } from "@/lib/view-types";
 
 /** One API call per request, shared by the tab title and the page (404 for non-members). */
 const getTrip = cache((tripId: string) => serverApi<TripDetail>(`/api/trips/${encodeURIComponent(tripId)}`));
@@ -68,8 +68,13 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
   const { tab } = await searchParams;
   await connection();
   // In parallel: the API answers 404 for a missing trip or a non-member, which shows not-found.
-  // The price index is only for the fair-price badges on offers; the trip shows without it.
-  const [{ user: me }, trip, prices] = await Promise.all([getMe(), getTrip(tripId), getPriceIndex().catch(() => [])]);
+  // The price index (fair-price badges) and bookings are extras: the trip shows without them.
+  const [{ user: me }, trip, bookings, prices] = await Promise.all([
+    getMe(),
+    getTrip(tripId),
+    serverApi<BookingView[]>(`/api/trips/${encodeURIComponent(tripId)}/bookings`).catch((): BookingView[] => []),
+    getPriceIndex().catch(() => []),
+  ]);
   const now = new Date().toISOString();
   const initialTab = parseTripTab(tab);
   const dayCount = tripDayCount(trip.startDate, trip.endDate);
@@ -127,6 +132,7 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
               dayCount={dayCount}
               canEdit={canEdit}
               items={trip.items}
+              bookedItemIds={bookings.flatMap((b) => (b.status === "CONFIRMED" && b.itemId ? [b.itemId] : []))}
             />
           ),
           book: (
@@ -135,6 +141,9 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
               tripStart={trip.startDate}
               places={tripPlaces(trip.destination, trip.items.map((i) => i.location))}
               prices={prices}
+              meId={me.id}
+              bookings={bookings}
+              booker={canEdit ? { meId: me.id, members: trip.members } : null}
             />
           ),
           proposals: (

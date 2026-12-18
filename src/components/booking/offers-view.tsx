@@ -7,11 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ToneBadge } from "@/components/shared/badges";
+import { BookDialog } from "@/components/booking/book-dialog";
+import { BookingsList } from "@/components/booking/bookings-list";
 import { api, errorMessage } from "@/lib/api";
 import { offerPriceHint } from "@/lib/domain/offer-price";
 import { formatBDT, formatDuration, formatLongDate, formatTime, listingCopy, plural, tripDayDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { OfferView, PriceStatView, ProviderType } from "@/lib/view-types";
+import type { BookingView, OfferView, Person, PriceStatView, ProviderType } from "@/lib/view-types";
 
 type TypeFilter = "ALL" | ProviderType;
 
@@ -37,40 +39,54 @@ function chipClass(active: boolean) {
   );
 }
 
+/** Who can book and for whom; null for viewers, who only browse. */
+type Booker = { meId: string; members: Person[] };
+
 /**
- * What operators on Jatra sell at or from a place on the trip's days. Any member can search;
- * the API keeps it to open, future slots with a seat left from approved operators.
+ * What the group booked, then what operators on Jatra sell at or from a place on the trip's days.
+ * Any member can search; editors and the owner can book. The API keeps offers to open, future
+ * slots with a seat left from approved operators.
  */
 export function OffersView({
   tripId,
   tripStart,
   places,
   prices,
+  meId,
+  bookings,
+  booker,
 }: {
   tripId: string;
   tripStart: string;
   places: string[];
   prices: PriceStatView[];
+  meId: string;
+  bookings: BookingView[];
+  booker: Booker | null;
 }) {
   const [place, setPlace] = useState(places[0] ?? "");
   const [type, setType] = useState<TypeFilter>("ALL");
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  // Bumped after booking or cancelling, so seat counts come back fresh.
+  const [version, setVersion] = useState(0);
+  const refetch = () => setVersion((v) => v + 1);
 
   const query = new URLSearchParams({ place, ...(type === "ALL" ? {} : { type }) }).toString();
-  const loading = result?.key !== query;
+  const key = `${query}#${version}`;
+  const loading = result?.key !== key;
 
   useEffect(() => {
     if (place.trim().length < 2) return;
     let current = true;
     api<OfferView[]>(`/api/trips/${encodeURIComponent(tripId)}/offers?${query}`).then(
-      (offers) => current && setResult({ key: query, offers }),
-      (error: unknown) => current && setResult({ key: query, error: errorMessage(error) }),
+      (offers) => current && setResult({ key, offers }),
+      (error: unknown) => current && setResult({ key, error: errorMessage(error) }),
     );
     return () => {
       current = false;
     };
-  }, [tripId, place, query]);
+  }, [tripId, place, query, key]);
 
   function searchOther(event: React.FormEvent) {
     event.preventDefault();
@@ -79,7 +95,9 @@ export function OffersView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
+      <BookingsList tripId={tripId} meId={meId} bookings={bookings} onChanged={refetch} />
+      <div className="space-y-6">
       <div className="space-y-4">
         <div className="space-y-1">
           <h2 className="font-medium">Find transport, stays and activities</h2>
@@ -143,12 +161,20 @@ export function OffersView({
             description="Try another place on your route, or another type"
           />
         ) : result ? (
-          <OfferDays offers={result.offers} tripStart={tripStart} prices={prices} />
+          <OfferDays
+            offers={result.offers}
+            tripStart={tripStart}
+            prices={prices}
+            book={booker ? { tripId, ...booker, onBooked: refetch } : null}
+          />
         ) : null}
+      </div>
       </div>
     </div>
   );
 }
+
+type BookProps = { tripId: string; meId: string; members: Person[]; onBooked: () => void };
 
 function OffersSkeleton() {
   return (
@@ -160,7 +186,17 @@ function OffersSkeleton() {
   );
 }
 
-function OfferDays({ offers, tripStart, prices }: { offers: OfferView[]; tripStart: string; prices: PriceStatView[] }) {
+function OfferDays({
+  offers,
+  tripStart,
+  prices,
+  book,
+}: {
+  offers: OfferView[];
+  tripStart: string;
+  prices: PriceStatView[];
+  book: BookProps | null;
+}) {
   const days = [...new Set(offers.map((o) => o.day))];
   return (
     <div className="space-y-8">
@@ -176,7 +212,7 @@ function OfferDays({ offers, tripStart, prices }: { offers: OfferView[]; tripSta
             </h3>
             <ul className="divide-y rounded-2xl border bg-card">
               {dayOffers.map((offer) => (
-                <OfferRow key={offer.slotId} offer={offer} prices={prices} />
+                <OfferRow key={offer.slotId} offer={offer} prices={prices} book={book} />
               ))}
             </ul>
           </section>
@@ -186,7 +222,7 @@ function OfferDays({ offers, tripStart, prices }: { offers: OfferView[]; tripSta
   );
 }
 
-function OfferRow({ offer, prices }: { offer: OfferView; prices: PriceStatView[] }) {
+function OfferRow({ offer, prices, book }: { offer: OfferView; prices: PriceStatView[]; book: BookProps | null }) {
   const copy = listingCopy[offer.type];
   const compared = offerPriceHint(offer, prices);
   const badge = compared?.hint ? verdictBadge[compared.hint.verdict] : null;
@@ -225,6 +261,11 @@ function OfferRow({ offer, prices }: { offer: OfferView; prices: PriceStatView[]
           </span>
         </div>
       </div>
+      {book ? (
+        <div className="sm:col-start-3 sm:justify-self-end">
+          <BookDialog tripId={book.tripId} offer={offer} members={book.members} meId={book.meId} onBooked={book.onBooked} />
+        </div>
+      ) : null}
     </li>
   );
 }

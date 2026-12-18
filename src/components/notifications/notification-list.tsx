@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, BellOff, CalendarClock, CloudRain, HandCoins, Receipt, Store, UserPlus } from "lucide-react";
+import { Bell, BellOff, CalendarClock, CloudRain, HandCoins, Receipt, Store, Ticket, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ const typeIcon: Record<NotificationType, typeof CloudRain> = {
   EXPENSE: Receipt,
   SETTLEMENT: HandCoins,
   PROVIDER: Store,
+  BOOKING: Ticket,
 };
 
 export function NotificationList({ initial, now }: { initial: NotificationView[]; now: string }) {
