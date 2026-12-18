@@ -10,7 +10,7 @@ export type ProposalStatus = "OPEN" | "APPLIED" | "REJECTED";
 export type VoteValue = "APPROVE" | "REJECT";
 export type SplitType = "EQUAL" | "CUSTOM";
 export type PriceCategory = "TRANSPORT" | "FOOD" | "LODGING" | "ACTIVITY" | "OTHER";
-export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT" | "PROVIDER";
+export type NotificationType = "DISRUPTION" | "PROPOSAL" | "MEMBER" | "EXPENSE" | "SETTLEMENT" | "PROVIDER" | "BOOKING";
 export type ProviderType = "TRANSPORT" | "STAY" | "ACTIVITY";
 export type ProviderStatus = "PENDING" | "APPROVED" | "SUSPENDED";
 export type ListingStatus = "ACTIVE" | "PAUSED" | "ARCHIVED";
@@ -197,6 +197,45 @@ export type SlotView = {
   booked: number;
   seatsLeft: number;
   status: SlotStatus;
+};
+
+export type BookingStatus = "CONFIRMED" | "CANCELLED";
+
+/** Places a trip member booked on a slot for the group. Paid to the operator directly. */
+export type BookingView = {
+  id: string;
+  slotId: string;
+  status: BookingStatus;
+  title: string;
+  type: ProviderType;
+  operatorName: string;
+  /** E.164; travellers pay and contact the operator directly. */
+  operatorPhone: string;
+  /** Transport only. */
+  fromPlace: string | null;
+  place: string;
+  /** ISO instant. */
+  startsAt: string;
+  /** 1-based trip day and "HH:mm", both on the Dhaka clock. */
+  day: number;
+  time: string;
+  durationMinutes: number | null;
+  /** Seats, rooms or spots. */
+  quantity: number;
+  /** Whole BDT, the price when booked. */
+  unitPrice: number;
+  total: number;
+  bookedBy: { id: string; name: string };
+  createdAt: string;
+  cancelledAt: string | null;
+  cancelledByName: string | null;
+  /** The operator called the slot off; the booking still holds until someone cancels it. */
+  slotCancelled: boolean;
+  /** The stop and expense it added; null once removed by hand (or a free booking's expense). */
+  itemId: string | null;
+  expenseId: string | null;
+  /** Whether the viewer may cancel it now (they booked it or own the trip, and it hasn't started). */
+  canCancel: boolean;
 };
 
 /** A slot a traveller can book during a trip (trip search). */
