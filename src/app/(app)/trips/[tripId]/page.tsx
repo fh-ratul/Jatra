@@ -11,9 +11,11 @@ import { ItineraryView } from "@/components/itinerary/itinerary-view";
 import { MembersView } from "@/components/members/members-view";
 import { ProposalsView } from "@/components/proposals/proposals-view";
 import { TripCover } from "@/components/trips/trip-cover";
+import { DayRoute } from "@/components/trips/day-route";
 import { TripTabs } from "@/components/trips/trip-tabs";
 import { tripPlaces } from "@/lib/domain/trip-places";
-import { formatDateRange, roleLabel, tripDayCount } from "@/lib/format";
+import { phaseLabel, tripPhase } from "@/lib/domain/trip-timing";
+import { dhakaDate, formatDateRange, roleLabel, tripDayCount, tripDayDate } from "@/lib/format";
 import { getPriceIndex } from "@/lib/price-index";
 import { atLeast } from "@/lib/roles";
 import { getMe, serverApi } from "@/lib/server-api";
@@ -81,6 +83,26 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
   const canEdit = atLeast(trip.myRole, "EDITOR");
   const isOwner = trip.myRole === "OWNER";
   const openProposals = trip.proposals.filter((p) => p.status === "OPEN").length;
+  const today = dhakaDate();
+  const phase = tripPhase(trip, today);
+  // The days as stops on the banner: stop counts, today, days with an affected stop, the destination.
+  const route = Array.from({ length: dayCount }, (_, i) => {
+    const day = i + 1;
+    const items = trip.items.filter((item) => item.day === day && item.status !== "CANCELLED");
+    const date = tripDayDate(trip.startDate, day);
+    return {
+      label: `Day ${day}`,
+      detail: items.length === 1 ? "1 stop" : `${items.length} stops`,
+      tone: items.some((item) => item.status === "AFFECTED")
+        ? ("affected" as const)
+        : date === today
+          ? ("today" as const)
+          : day === dayCount
+            ? ("end" as const)
+            : undefined,
+      href: `/trips/${trip.id}?tab=itinerary#day-${day}`,
+    };
+  });
 
   return (
     <div className="space-y-8">
@@ -94,7 +116,11 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
         />
         {/* Neutral scrim so white text stays readable on any photo */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0f2621]/85 via-[#0f2621]/30 to-black/0" />
-        <div className="flex min-h-80 flex-col justify-end gap-6 p-6 sm:min-h-96 sm:p-10 md:flex-row md:items-end md:justify-between">
+        <span className="absolute top-5 right-5 flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1.5 text-sm font-semibold backdrop-blur-md sm:top-7 sm:right-7">
+          {phase.kind !== "past" ? <span aria-hidden="true" className="size-1.5 rounded-full bg-route" /> : null}
+          {phaseLabel(phase)}
+        </span>
+        <div className="flex min-h-80 flex-col justify-end gap-6 px-6 pt-20 pb-6 sm:min-h-96 sm:p-10 md:flex-row md:items-end md:justify-between">
           <div className="space-y-4">
             <p className="eyebrow flex items-center gap-2 text-white/80">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-route" />
@@ -104,6 +130,9 @@ async function TripContent({ params, searchParams }: PageProps<"/trips/[tripId]"
             <p className="text-[15px] text-white/85">
               {formatDateRange(trip.startDate, trip.endDate)} · {dayCount} days · {trip.members.length} people
             </p>
+            <nav aria-label="Jump to a day" className="max-w-xl pt-4">
+              <DayRoute stops={route} light />
+            </nav>
           </div>
           <div className="flex items-center gap-3">
             <div className="rounded-full bg-black/20 p-0.5 backdrop-blur-sm">
